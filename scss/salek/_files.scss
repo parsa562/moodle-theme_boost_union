@@ -240,7 +240,7 @@ $salek-icon-upload: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000
 [id^="filepicker-wrapper-"] {
     position: relative;
 
-    &:has(.filepicker-container) > div:first-child {
+    &#{salek-has(filepicker, 0, 1, 0)} > div:first-child {
         position: absolute;
         z-index: 1;
         inset-inline: 0;
@@ -277,7 +277,7 @@ $salek-icon-upload: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000
     }
 
     // The chosen file: its name in a framed line.
-    .filepicker-filename:not(:has(.filepicker-container)) > a {
+    .filepicker-filename#{salek-has-not(filepicker-container, 0, 1, 0)} > a {
         display: flex;
         align-items: center;
         min-height: 46px;

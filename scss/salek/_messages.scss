@@ -363,7 +363,7 @@ $salek-msg-pad: 16px;
         }
 
         // An unread conversation: its last message as dark as its name.
-        &:has([data-region="unread-count"]:not(.hidden)) .last-message {
+        &#{salek-has(unread, 0, 2, 0)} .last-message {
             color: $salek-ink;
             font-weight: 500 !important; /* stylelint-disable-line declaration-no-important */
         }
@@ -723,7 +723,7 @@ $salek-msg-pad: 16px;
 
     // No conversation open: a quiet sign and "Select a conversation" in the middle.
     // (Nothing open: no view shown in its header, not a conversation, the contacts or the settings.)
-    .row > .col-8:not(:has(> [data-region="header-container"] > [data-region]:not(.hidden))) {
+    .row > .col-8#{salek-has-not(open-view, 0, 3, 0)} {
         [data-region="body-container"] {
             display: flex;
             flex-direction: column;
@@ -770,12 +770,12 @@ $salek-msg-pad: 16px;
 
         // (The list: while no conversation is open, or after "Back", the theme's button,
         // amd/src/messagesback.js.)
-        .row:not(:has(> .col-8 > [data-region="header-container"] > [data-region]:not(.hidden))) > .col-8,
+        .row#{salek-has-not(open-conversation, 0, 4, 0)} > .col-8,
         .row.salek-msg-list > .col-8 {
             display: none !important; /* stylelint-disable-line declaration-no-important */
         }
 
-        .row:not(.salek-msg-list):has(> .col-8 > [data-region="header-container"] > [data-region]:not(.hidden)) > .col-4 {
+        .row:not(.salek-msg-list)#{salek-has(open-conversation, 0, 4, 0)} > .col-4 {
             display: none !important; /* stylelint-disable-line declaration-no-important */
         }
 

@@ -718,7 +718,7 @@ body:not(.pagelayout-login) td .commentscontainer .comment-area textarea:not(:fo
 // usual flow (Moodle fixes each part), so the buttons' bar can be the grading card's last part, under
 // its content: the card's bottom with a line above it, "Notify student" at its start and the buttons
 // at its end. The top bar stays at the top while the page scrolls.
-body.path-mod-assign.pagelayout-embedded:has([data-region="grade-panel"].fullwidth) {
+body.path-mod-assign.pagelayout-embedded#{salek-has(grade-panel-full, 0, 2, 0)} {
     overflow: auto;
 
     [data-region="grading-navigation-panel"] {
@@ -740,7 +740,7 @@ body.path-mod-assign.pagelayout-embedded:has([data-region="grade-panel"].fullwid
     }
 
     // (While a student's grading loads, the buttons wait: the card has nothing to save yet.)
-    &:has([data-region="grade"] > img[src*="loading"]:only-child) [data-region="grade-actions-panel"] {
+    &#{salek-has(grade-loading, 0, 3, 1)} [data-region="grade-actions-panel"] {
         display: none;
     }
 

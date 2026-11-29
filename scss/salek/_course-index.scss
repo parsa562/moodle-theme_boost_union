@@ -61,7 +61,7 @@
 
     // Open section: tinted title in the brand colour (the chevron or the section says it is open).
     > .courseindex-section[aria-expanded="true"] > .courseindex-section-title,
-    > .courseindex-section > .courseindex-section-title:has(.courseindex-chevron[aria-expanded="true"]) {
+    > .courseindex-section > .courseindex-section-title#{salek-has(open-chevron, 0, 2, 0)} {
         background-color: $ci-open;
         color: var(--bs-primary);
 

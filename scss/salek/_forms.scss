@@ -67,7 +67,7 @@ body.path-mod-scorm #region-main div[role="main"] > #scormtablecontainer > form.
 
     // Section titles: white rows with a hairline above; an open section's title on a light
     // tint of the brand colour, like an open section on the course page.
-    > fieldset > [class~="d-flex"]:has(> .ftoggler) {
+    > fieldset > [class~="d-flex"]#{salek-has(ftoggler, 0, 1, 0)} {
         @include salek-sheet-bleed;
         min-height: 56px;
         margin-bottom: 0 !important; /* stylelint-disable-line declaration-no-important */
@@ -103,7 +103,7 @@ body.path-mod-scorm #region-main div[role="main"] > #scormtablecontainer > form.
 
     // The last section, when closed: a hairline under it too (before the buttons' band, the
     // band's own line is enough).
-    > fieldset:last-of-type:not(:has(+ .fitem[data-groupname="buttonar"])):not(:has(+ .fitem[id$="_submitbutton"])) > [class~="d-flex"]:has(.fheader[aria-expanded="false"]) {
+    > fieldset:last-of-type#{salek-has-not(next-buttons, 0, 2, 0)}#{salek-has-not(next-submit, 0, 2, 0)} > [class~="d-flex"]:has(.fheader[aria-expanded="false"]) {
         border-bottom: 1px solid $salek-form-section-line;
     }
 
@@ -189,7 +189,7 @@ body.path-mod-scorm #region-main div[role="main"] > #scormtablecontainer > form.
 
     // (Not one holding a button or a field, as the grade history's "Select users": it is as high as
     // the fields and stands where they stand; it was 7px lower.)
-    .felement[data-fieldtype="static"]:has([class~="btn"]),
+    .felement[data-fieldtype="static"]:has(:not(:not(.btn))),
     .felement[data-fieldtype="static"]:has(select),
     .felement[data-fieldtype="static"]:has(input:not([type="hidden"])) {
         padding-top: 0;
@@ -286,10 +286,10 @@ body.path-mod-scorm #region-main div[role="main"] > #scormtablecontainer > form.
 // Section 27, continued: when the form ends the page with its buttons' band, the band reaches
 // the bottom of the white sheet (instead of a 24px white strip under it), with the sheet's
 // rounded corners. (Forms without that band, like report options, keep the sheet's padding.)
-body:not(.pagelayout-login) #region-main > div[role="main"]:last-child > form.mform:last-of-type:has(> .fitem[data-groupname="buttonar"]),
-body:not(.pagelayout-login) #region-main > div[role="main"]:last-child > form.mform:last-of-type:has(> .fitem[id$="_submitbutton"]),
-body.path-mod-workshop #region-main > div[role="main"]:last-child > .allocator-ui:last-child > div > form.mform:has(> .fitem[id$="_submitbutton"]),
-body.path-mod-scorm #region-main > div[role="main"]:last-child > #scormtablecontainer:last-child > form.mform:last-child:has(> .fitem[id$="_submitbutton"]) {
+body:not(.pagelayout-login) #region-main > div[role="main"]:last-child > form.mform:last-of-type#{salek-has(buttonar, 0, 2, 0)},
+body:not(.pagelayout-login) #region-main > div[role="main"]:last-child > form.mform:last-of-type#{salek-has(submitbutton, 0, 2, 0)},
+body.path-mod-workshop #region-main > div[role="main"]:last-child > .allocator-ui:last-child > div > form.mform#{salek-has(submitbutton, 0, 2, 0)},
+body.path-mod-scorm #region-main > div[role="main"]:last-child > #scormtablecontainer:last-child > form.mform:last-child#{salek-has(submitbutton, 0, 2, 0)} {
     margin-bottom: -24px;
 
     @include media-breakpoint-up(md) {
@@ -321,7 +321,7 @@ body:not(.pagelayout-login) #region-main div[role="main"] > .box.generalbox:has(
 // activity's empty information box, which is hidden: adding a book's first chapter.)
 body:not(.pagelayout-login) #region-main div[role="main"] > #maincontent:first-child + form.mform,
 body:not(.pagelayout-login) #region-main div[role="main"] > #maincontent:first-child + :empty + form.mform,
-body:not(.pagelayout-login) #region-main > .activity-header:not(:has(> :not(.activity-information))):not(:has(.activity-information > :not(.activity-details))):not(:has(.activity-details > *)) + div[role="main"] > form.mform:first-child {
+body:not(.pagelayout-login) #region-main > .activity-header#{salek-has-not(other-part, 0, 1, 0)}#{salek-has-not(other-information, 0, 2, 0)}#{salek-has-not(details, 0, 1, 0)} + div[role="main"] > form.mform:first-child {
     margin-top: calc(-1 * var(--salek-sheet-pad));
 
     > fieldset:first-of-type > [class~="d-flex"]:has(.ftoggler) {
@@ -346,7 +346,7 @@ body:not(.pagelayout-login) #region-main div[role="main"] > form.mform + form.mf
 // edge of the sheet (no line under it and no white strip).
 // (The form the page's last element but for scripts after it; the section closed from the start
 // or by the reader: importing questions.)
-body:not(.pagelayout-login) #region-main div[role="main"] > form.mform:not(:has(~ :not(script))) > fieldset:last-of-type:has(> [class~="d-flex"] .fheader[aria-expanded="false"]):not(:has(~ .fitem)):not(:has(~ .fdescription)) {
+body:not(.pagelayout-login) #region-main div[role="main"] > form.mform#{salek-has-not(later-sibling, 0, 0, 1)} > fieldset:last-of-type#{salek-has(closed-section, 0, 3, 0)}#{salek-has-not(later-field, 0, 1, 0)}#{salek-has-not(later-description, 0, 1, 0)} {
     margin-bottom: calc(-1 * var(--salek-sheet-pad)) !important; /* stylelint-disable-line declaration-no-important */
 
     > [class~="d-flex"]:has(.ftoggler) {
@@ -362,7 +362,7 @@ body:not(.pagelayout-login) #region-main div[role="main"] > form.mform:not(:has(
    end, now white, a line above it, the buttons under the fields (the label column empty, the
    "Required" note in it), as high as the fields, small text, 8px apart. */
 /* stylelint-disable declaration-no-important */
-#region-main #sticky-footer:has([data-groupname="buttonar"]) {
+#region-main #sticky-footer#{salek-has(footer-buttons, 0, 1, 0)} {
     @include salek-sheet-bleed;
     position: static !important;
     z-index: auto !important;
@@ -423,7 +423,7 @@ body:not(.pagelayout-login) #region-main div[role="main"] > form.mform:not(:has(
 
 // "Required": in the band's empty label column (under the band on phones), as before. When the form
 // ends the page, the band reaches the sheet's bottom edge with its rounded corners (see section 27).
-#region-main > div[role="main"]:last-child > form.mform:last-of-type:has(> #sticky-footer [data-groupname="buttonar"]) {
+#region-main > div[role="main"]:last-child > form.mform:last-of-type#{salek-has(sticky-buttons, 1, 1, 0)} {
     margin-bottom: calc(-1 * var(--salek-sheet-pad));
 
     > #sticky-footer {
@@ -432,7 +432,7 @@ body:not(.pagelayout-login) #region-main div[role="main"] > form.mform:not(:has(
     }
 }
 
-#region-main form.mform:has(> #sticky-footer [data-groupname="buttonar"]) {
+#region-main form.mform#{salek-has(sticky-buttons, 1, 1, 0)} {
     position: relative;
 
     > .fdescription.required {
@@ -456,11 +456,15 @@ body:not(.pagelayout-login) #region-main div[role="main"] > form.mform:not(:has(
 // event"); "Show more…" a soft pill; the title line and the footer with the dialogue's space.
 .modal-body:has(> form.mform) {
     padding: 0 24px !important; /* stylelint-disable-line declaration-no-important */
+}
 
+// (Its form: a dialogue body with a form child is the one above. The weight keepers stand for its
+// :has(> form.mform).)
+.modal-body#{salek-weight(0, 1, 1, modal-body-form)} {
     > form.mform {
         margin-top: 0;
 
-        > fieldset#id_general > [class~="d-flex"]:has(> .ftoggler):not(:has(h3 [class~="fheader"])) {
+        > fieldset#id_general > [class~="d-flex"]:has(> .ftoggler):not(:has(h3 .fheader)) {
             display: none !important; /* stylelint-disable-line declaration-no-important */
         }
 
@@ -532,16 +536,19 @@ body:not(.pagelayout-login) #region-main div[role="main"] > form.mform:not(:has(
         }
     }
 
-    @include media-breakpoint-down(md) {
-        padding: 0 16px !important; /* stylelint-disable-line declaration-no-important */
+}
 
-        > form.mform {
-            --salek-sheet-pad: 16px;
-        }
+@include media-breakpoint-down(md) {
+    .modal-body:has(> form.mform) {
+        padding: 0 16px !important; /* stylelint-disable-line declaration-no-important */
+    }
+
+    .modal-body#{salek-weight(0, 1, 1, modal-body-form)} > form.mform {
+        --salek-sheet-pad: 16px;
     }
 }
 
-.modal-content:has(> .modal-body > form.mform) {
+.modal-content#{salek-has(modal-form, 0, 2, 1)} {
     > .modal-header {
         padding: 18px 24px 16px !important; /* stylelint-disable-line declaration-no-important */
         border-bottom: 1px solid $salek-form-section-line;
@@ -575,12 +582,12 @@ body:not(.pagelayout-login) #region-main div[role="main"] > form.mform:not(:has(
 //   menu touched the box (every description and question text).
 // - In a group, the field after a button ("Add" and "Add one more item", in an Ordering
 //   question's items): only Moodle's space between them, 4px.
-#region-main form.mform .felement div:has(> textarea) + div:has(> select[name$="[format]"]) {
+#region-main form.mform .felement div#{salek-has(textarea, 0, 0, 1)} + div:has(> select[name$="[format]"]) {
     margin-top: 8px;
 }
 
-#region-main form.mform .felement .fitem:has(> [data-fieldtype="submit"]) + .fitem,
-#region-main form.mform .felement .fitem:has(> [data-fieldtype="button"]) + .fitem {
+#region-main form.mform .felement .fitem#{salek-has(submit-field, 0, 1, 0)} + .fitem,
+#region-main form.mform .felement .fitem#{salek-has(button-field, 0, 1, 0)} + .fitem {
     margin-inline-start: 4px;
 }
 

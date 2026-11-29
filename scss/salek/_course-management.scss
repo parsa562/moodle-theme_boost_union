@@ -415,7 +415,7 @@ body#page-course-management #region-main {
                 width: 100%;
             }
 
-            &:has(select:disabled) .salek-cm-label {
+            &#{salek-has(disabled-list, 0, 1, 1)} .salek-cm-label {
                 opacity: .55;
             }
         }

@@ -337,7 +337,7 @@ $salek-preview-row-line: #f0f2f5; // (The rows' lines inside a box: lighter than
         // same rows the other way round: the technical information starts right under the
         // preview options and takes the last row's extra height, the display options start right
         // under the comments.)
-        &:has(> a[aria-controls="commentcollapse"][aria-expanded="true"]):has(#id_attemptoptionsheader .fheader.collapsed) {
+        &#{salek-has(comments-open, 0, 2, 1)}#{salek-has(options-closed, 1, 2, 0)} {
             > a[aria-controls="commentcollapse"],
             > #commentcollapse {
                 grid-row: 3 / span 2;
@@ -984,13 +984,17 @@ $salek-preview-row-line: #f0f2f5; // (The rows' lines inside a box: lighter than
             align-self: start;
             justify-self: end;
             margin: 12px 6px 0;
+        }
 
-            > a {
-                @include salek-preview-word-button;
-                display: inline-block;
-                font-size: .9375rem;
-                font-weight: 700;
-            }
+        // (Its links: each found by its place beside the export link, itself, before or after it;
+        // the weight keeper: the old weight.)
+        > div > a[href*="exporttoxml"]#{$salek-w-type},
+        > div > a:has(~ a[href*="exporttoxml"]),
+        > div > a[href*="exporttoxml"] ~ a {
+            @include salek-preview-word-button;
+            display: inline-block;
+            font-size: .9375rem;
+            font-weight: 700;
         }
 
         @include media-breakpoint-down(md) {

@@ -339,7 +339,7 @@ body.jsenabled #block-region-content .block_calendar_month .maincalendar [id^="c
    weekend's day names in red and a legend under the month. On narrow screens the panel is
    on top. */
 @include salek-month-calendar {
-    [id^="calendar-month-"]:has(> .salek-calpanel) {
+    [id^="calendar-month-"]#{salek-has(calpanel, 0, 1, 0)} {
         display: grid;
         grid-template-columns: 300px minmax(0, 1fr);
         align-items: stretch;
@@ -719,7 +719,7 @@ body#page-calendar-view .maincalendar:has(.salek-calpanel) {
 
 // (Card classes written as [class~=]: the compiler copies .card-body and .card-title rules into
 // broken selectors, which made browsers drop the rule.)
-#page #block-region-content > section.block.block_calendar_month:has(.salek-calpanel) {
+#page #block-region-content > section.block.block_calendar_month#{salek-has(calpanel-in, 0, 1, 0)} {
     overflow: hidden; // The panel's colour follows the card's corners.
 
     > [class~="card-body"] {
@@ -1013,7 +1013,7 @@ body#page-calendar-view .maincalendar .eventlist {
                 margin: 0 !important; /* stylelint-disable-line declaration-no-important */
             }
 
-            > .d-inline-block:has(> .icon, > img) {
+            > .d-inline-block#{salek-has(icon-or-img, 0, 1, 0)} {
                 display: inline-flex !important; /* stylelint-disable-line declaration-no-important */
                 flex: none;
                 align-items: center;

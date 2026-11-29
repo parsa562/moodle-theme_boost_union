@@ -15,7 +15,7 @@ body.page-mycourses {
     // The buttons in the card's title row: the header (above the content) is pulled down onto
     // it (the card's 24px padding and the 44px row) and in by the card's padding; it lets
     // clicks through but on its buttons.
-    &:has(.my-action-buttons) #page-header {
+    &#{salek-has(my-actions, 0, 1, 0)} #page-header {
         position: relative;
         z-index: 2;
         // (Measured: the card as far under the navbar as on the Dashboard, its title centred on
@@ -255,7 +255,7 @@ body.page-mycourses {
             }
 
             // The summary view: the picture at the top of its row, beside the text.
-            &:has(.summary) > .row {
+            &#{salek-has(summary, 0, 1, 0)} > .row {
                 align-items: flex-start;
             }
 
@@ -289,7 +289,7 @@ body.page-mycourses {
 // row under its title and a line, instead of in the page header (.my-action-buttons, above).
 // Keep them at the end of the card's title row as before, with the same buttons, and the card and
 // its rows where they were.
-body.page-mycourses:not(:has(.my-action-buttons)) #page-header {
+body.page-mycourses#{salek-has-not(my-actions, 0, 1, 0)} #page-header {
     // (Measured: the card as far under the navbar as with the header buttons; desktop already has
     // the 40px under the navbar, see _spacing.scss.)
     @include media-breakpoint-down(md) {
@@ -302,7 +302,7 @@ body.page-mycourses #page #block-region-content > section.block_myoverview {
         margin-bottom: 0 !important; /* stylelint-disable-line declaration-no-important */
     }
 
-    .block-myoverview:has(> [class~="flex-wrap"][class~="gap-2"] > form) {
+    .block-myoverview#{salek-has(actions-form, 0, 2, 1)} {
         padding-top: 20px; // (Measured: the filter row 88px under the card top, as before.)
 
         > hr {
@@ -314,7 +314,7 @@ body.page-mycourses #page #block-region-content > section.block_myoverview {
         position: relative;
     }
 
-    .block-myoverview > [class~="flex-wrap"][class~="gap-2"]:has(> form) {
+    .block-myoverview > [class~="flex-wrap"][class~="gap-2"]#{salek-has(form-child, 0, 0, 1)} {
         position: absolute;
         z-index: 1;
         top: $salek-space-inset; // The card's padding: level with the title.
@@ -388,6 +388,6 @@ body:is(.pagelayout-mydashboard, .page-mycourses) #page #block-region-content > 
     }
 }
 
-body.page-mycourses #page #block-region-content > section.block_myoverview .block-myoverview:has(> [class~="flex-wrap"][class~="gap-2"] > form) {
+body.page-mycourses #page #block-region-content > section.block_myoverview .block-myoverview:has(> .flex-wrap.gap-2 > form) {
     padding-top: 0; // (The room it made under the buttons: the line is under them now.)
 }

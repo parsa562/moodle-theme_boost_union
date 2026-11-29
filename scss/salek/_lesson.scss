@@ -243,7 +243,7 @@ body#page-mod-lesson-report #region-main div[role="main"] table.table-striped:no
     }
 
     // (So the row before it is the last one shown: no line under it.)
-    > tbody > tr:has(+ tr.lastrow > td.c0:empty) > * {
+    > tbody > tr#{salek-has(empty-last-next, 0, 3, 2)} > * {
         border-bottom: 0;
     }
 
@@ -381,12 +381,12 @@ body#page-mod-lesson-edit #region-main div[role="main"] .edit_pages_box {
             font-size: .9375rem;
             font-weight: 700;
 
-            > a:has(> .icon:only-child) {
+            > a#{salek-has(only-icon, 0, 2, 0)} {
                 @include salek-row-action;
                 margin: 0 !important; /* stylelint-disable-line declaration-no-important */
             }
 
-            > a:has(> .icon:only-child):nth-of-type(2) {
+            > a#{salek-has(only-icon, 0, 2, 0)}:nth-of-type(2) {
                 margin-inline-start: auto !important; /* stylelint-disable-line declaration-no-important */
             }
         }

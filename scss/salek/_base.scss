@@ -90,7 +90,7 @@ body.modal-open {
         }
     }
 
-    &:has([data-forceintomoremenu="true"]) .dropdownmoremenu {
+    &#{salek-has(force-more, 0, 1, 0)} .dropdownmoremenu {
         display: block !important; /* stylelint-disable-line declaration-no-important */ // (Over .d-none.)
     }
 }

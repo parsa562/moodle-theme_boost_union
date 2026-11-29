@@ -377,8 +377,8 @@
 
 /* The same while a side drawer is open: the drawer moves the navbar, so there is no room left
    beside it for the menu, even on wide screens. */
-#page-wrapper:has(#page.drawers.show-drawer-left),
-#page-wrapper:has(#page.drawers.show-drawer-right) {
+#page-wrapper#{salek-has(drawer-left, 1, 2, 0)},
+#page-wrapper#{salek-has(drawer-right, 1, 2, 0)} {
     .navbar.fixed-top:not(.boost-union-menubar) .usermenu > .dropdown > .dropdown-menu {
         inset-inline-start: auto !important; /* stylelint-disable-line declaration-no-important */
         inset-inline-end: 0 !important; /* stylelint-disable-line declaration-no-important */
@@ -793,8 +793,8 @@
        That item follows Moodle's own permissions, which a smart menu
        restriction cannot express (e.g. managers). Browsers without :has()
        simply show both items. */
-    .more-nav:has(li[data-key="siteadminnode"]) .salek-nav-calendar,
-    .more-nav:has(li[data-key="siteadminnode"]) li:has(> .salek-nav-calendar) {
+    .more-nav#{salek-has(siteadmin, 0, 1, 1)} .salek-nav-calendar,
+    .more-nav#{salek-has(siteadmin, 0, 1, 1)} li:has(> .salek-nav-calendar) {
         display: none !important; /* stylelint-disable-line declaration-no-important */
     }
 }

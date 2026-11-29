@@ -315,7 +315,7 @@ body.path-mod-workshop #region-main .manual-allocator {
    wiki's views: the title's size, the arrow in a round button), the line across the sheet under
    it; Moodle's heading repeating the chosen method hidden (kept for screen readers).
    (Moodle: the menu a small field on its own row, the same name again in a heading under it.) */
-body.path-mod-workshop #region-main div[role="main"]:has(> .allocator-ui) {
+body.path-mod-workshop #region-main div[role="main"]#{salek-has(allocator, 0, 1, 0)} {
     > .tertiary-navigation {
         @include salek-title-line;
         // (Over the toolbars' 0: to the sheet's edges, the menu at the content's edge.)

@@ -114,7 +114,7 @@ $salek-badge-scope: ':where(#region-main, #page-header, .modal-dialog)';
     margin-inline-start: 6px;
 }
 
-.course-card .coursename + div:has(> [class~="badge"]) {
+.course-card .coursename + div:has(> .badge) {
     margin-top: 6px;
 }
 
@@ -274,7 +274,7 @@ $salek-badge-scope: ':where(#region-main, #page-header, .modal-dialog)';
                     margin: 0;
                 }
 
-                > :has([class~="btn-primary"]) {
+                > :has(.btn-primary) {
                     order: -1;
                 }
             }
@@ -284,7 +284,7 @@ $salek-badge-scope: ':where(#region-main, #page-header, .modal-dialog)';
         // members, the groups of a grouping): the current and the other ones as two equal cards,
         // the options and the add / remove buttons between them; one under the other on phones and
         // tablets.
-        table:is(.roleassigntable, .groupmanagementtable):has(#existingcell) {
+        table:is(.roleassigntable, .groupmanagementtable)#{salek-has(existingcell, 1, 0, 0)} {
             display: block;
             margin: 0;
             border: 0;
@@ -908,7 +908,7 @@ $salek-badge-scope: ':where(#region-main, #page-header, .modal-dialog)';
         }
 
         // "Matching": under a line, the three ways as pills, the chosen one in the brand colour.
-        .form-check:has(input[type="radio"]) {
+        .form-check#{salek-has(radio, 0, 1, 1)} {
             padding-top: 12px;
             border-top: 1px solid $salek-line;
 
@@ -1025,11 +1025,14 @@ table.question-bank-table {
         background-color: rgba(var(--bs-primary-rgb), .1);
         color: var(--bs-primary);
         vertical-align: middle;
+    }
 
-        .icon {
-            display: none;
-        }
+    // (Its icon: the class says the link has the "?" icon child, templates/salek_structure.mustache.)
+    a[data-bs-toggle="popover"]#{salek-has(help-icon, 0, 1, 0)} .icon {
+        display: none;
+    }
 
+    a[data-bs-toggle="popover"]:has(> .fa-circle-question) {
         &::before {
             @include salek-mask-icon($salek-icon-question, 12px);
         }
@@ -1106,7 +1109,7 @@ table.question-bank-table {
 // in the colours of the add and remove pages of groups and enrolments, in the site's button size,
 // one under the other in the middle (Moodle: two small grey buttons).
 #region-main table.courseoutcomes {
-    > tbody > tr > td:has(#add) {
+    > tbody > tr > td#{salek-has(add-button, 1, 0, 0)} {
         width: 180px;
         vertical-align: middle;
         text-align: center;
@@ -1146,7 +1149,7 @@ table.question-bank-table {
             }
         }
 
-        > tbody > tr > td:has(#add) {
+        > tbody > tr > td#{salek-has(add-button, 1, 0, 0)} {
             padding-block: 24px !important; /* stylelint-disable-line declaration-no-important */
         }
     }

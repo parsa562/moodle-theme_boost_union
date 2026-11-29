@@ -1,14 +1,60 @@
 // Salek: shared building blocks (mixins) of the parts. They output nothing until a part
 // includes them.
 
+// Weight keepers. Where a :has() condition on an outer element (A:has(B) C) was replaced by a
+// class saying the same thing (set by templates/salek_structure.mustache: the browser restyled
+// most of the page on every change with many such conditions), the selector must keep its old
+// weight, or another rule could start winning. Each of these matches every element and only adds
+// one id, class or type to the weight. (No :is() lists: the compiler mishandles them.)
+$salek-w-id: ':not(#salek-weight)';
+$salek-w-class: ':not(.salek-weight)';
+$salek-w-type: ':not(salek-weight)';
+
+// The weight keepers for a weight of $ids ids, $classes classes and $types types. Each keeper has
+// its own name (salek-w-<key>-<n>): the compiler's @extend copies of a selector merge keepers
+// that are alike, and the copy lost weight.
+@function salek-weight($ids: 0, $classes: 0, $types: 0, $key: 'x') {
+    $out: '';
+    $i: 1;
+    @while $i <= $ids {
+        $out: $out + ':not(#salek-w-#{$key}-#{$i})';
+        $i: $i + 1;
+    }
+    $i: 1;
+    @while $i <= $classes {
+        $out: $out + ':not(.salek-w-#{$key}-#{$i})';
+        $i: $i + 1;
+    }
+    $i: 1;
+    @while $i <= $types {
+        $out: $out + ':not(salek-w-#{$key}-#{$i})';
+        $i: $i + 1;
+    }
+    @return $out;
+}
+
+// A :has() condition replaced by the class templates/salek_structure.mustache sets when it holds:
+// salek-has(name, ids, classes, types) in place of :has(…), salek-has-not(…) in place of
+// :not(:has(…)), with the weight the condition had (that of its heaviest argument). The class
+// itself weighs nothing (:where()): only the keepers do. (A class Boost or Boost Union extends
+// (.mb-3, .container-fluid, .btn…) in the same compound is written [class~="…"]: :has() kept the
+// compiler from copying such a selector for the extending classes, the class would not.)
+@function salek-has($name, $ids: 0, $classes: 0, $types: 0) {
+    @return ':where(.salek-has-#{$name})' + salek-weight($ids, $classes, $types, $name);
+}
+
+@function salek-has-not($name, $ids: 0, $classes: 0, $types: 0) {
+    @return ':where(:not(.salek-has-#{$name}))' + salek-weight($ids, $classes, $types, 'no-' + $name);
+}
+
 // From the spacing part.
 @mixin salek-canvas-pages {
     body.pagelayout-mydashboard,
     body.page-mycourses,
     body#page-user-profile,
-    body.pagelayout-mypublic:has(#region-main .userprofile > .profile_tree), // (The profile in a course, _profile.scss.)
+    body.pagelayout-mypublic#{salek-has(profile-tree, 1, 2, 0)}, // (The profile in a course, _profile.scss.)
     body#page-calendar-view,
-    body.path-course-view:has(.course-content) {
+    body.path-course-view#{salek-has(course-content, 0, 1, 0)} {
         @content;
     }
 }
@@ -133,7 +179,7 @@
         // Moodle draws a check mark at the start of the current item (absolutely
         // positioned); keep room for it in lists that have one, group titles included,
         // so all texts start on one line.
-        &:has([aria-current="true"], [aria-selected="true"]) :is(.dropdown-item, [role="presentation"]) {
+        &#{salek-has(current-item, 0, 1, 0)} :is(.dropdown-item, [role="presentation"]) {
             padding-inline-start: 28px;
         }
     }
@@ -704,7 +750,7 @@
 
         // Above the phone bottom bar.
         @include media-breakpoint-down(md) {
-            :root:has(.boost-union-bottom-menu .nav-link) & {
+            :root#{salek-has(bottom-menu, 0, 2, 0)} & {
                 bottom: 60px; // Height of the bottom bar (section "phone bottom navigation").
             }
         }
@@ -804,8 +850,8 @@
     // The last row without its line (the frame closes the table); also when Moodle's hidden
     // empty filler rows (.emptyrow) come after it, or its hidden last row holding only a filler
     // cell (the gradebook setup: the course total's line ran across the frame's rounded corner).
-    &:not(:has(~ tr:not(.emptyrow))) > *,
-    &:has(+ tr.lastrow > td.emptyrow:only-child) > * {
+    &#{salek-has-not(later-row, 0, 1, 1)} > *,
+    &#{salek-has(filler-next, 0, 3, 2)} > * {
         border-bottom: 0;
     }
 
@@ -1247,11 +1293,14 @@
         border-radius: 50%;
         background-color: rgba(var(--bs-primary-rgb), .1);
         color: var(--bs-primary);
+    }
 
-        .icon {
-            display: none;
-        }
+    // (Its icon: the class says the link has the "?" icon child, templates/salek_structure.mustache.)
+    a[data-bs-toggle="popover"]#{salek-has(help-icon, 0, 1, 0)} .icon {
+        display: none;
+    }
 
+    a[data-bs-toggle="popover"]:has(> .fa-circle-question) {
         &::before {
             @include salek-mask-icon($salek-icon-question, 12px);
         }

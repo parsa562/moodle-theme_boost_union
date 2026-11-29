@@ -186,7 +186,7 @@ body .tox.tox-tinymce {
         clip-path: inset(-8px 0 -8px -8px);
     }
 
-    .tox-toolbar__group:has(.tox-tbtn[data-mce-name="moodle_myequation"]) + .tox-toolbar__group:has(.tox-tbtn[data-mce-name="tiny_equation"]) {
+    .tox-toolbar__group#{salek-has(myequation, 0, 2, 0)} + .tox-toolbar__group:has(.tox-tbtn[data-mce-name="tiny_equation"]) {
         border-start-start-radius: 0;
         border-end-start-radius: 0;
         clip-path: inset(-8px -8px -8px 0);

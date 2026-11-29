@@ -1,0 +1,734 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+}}
+{{!
+    @template theme_boost_union/salek_structure
+
+    Salek: classes saying what a part of the page holds. The theme's CSS used to ask the browser
+    itself, with :has() conditions on an outer element (A:has(B) C). With many of those, Chrome
+    restyled most of the page on every change, and big pages (the question bank, a course's
+    permissions) took seconds longer to become usable. Each class says exactly what its condition
+    said (same structure, not a guess from the page's address, so pages nobody listed still look
+    the same). The CSS keeps each selector's old weight (the weight keepers in
+    scss/salek/_mixins.scss).
+
+    When: at the top of the body (core_renderer::standard_top_of_body_html, every layout), the
+    check runs before every frame the browser draws while the page loads (it draws parts of a big
+    page long before the end of the content has been read: 0.7 s on the big question bank), once
+    the page is complete, when Moodle inserts content (core_filters/contentUpdated: new filter
+    rows, a dialogue, the question list after filtering) and, for the parts that change in place,
+    when they change.
+
+    Example context (json):
+    {}
+}}
+<script>
+(function() {
+    "use strict";
+    // (Out of the page at once: rules for the body's first element would miss otherwise.)
+    if (document.currentScript) {
+        document.currentScript.remove();
+    }
+    var doc = document;
+    var each = function(selector, fn) {
+        Array.prototype.forEach.call(doc.querySelectorAll(selector), fn);
+    };
+    // Run fn(el) when el is first seen, and again whenever it changes as opts says (each element
+    // watched once for each fn: a part seen again is not looked at again unless it changed; an
+    // element can be watched for several things, as a quiz report's form).
+    var watchedFor = typeof WeakMap === 'function' ? new WeakMap() : null;
+    var watch = function(el, opts, fn) {
+        if (!watchedFor || typeof MutationObserver !== 'function') {
+            fn(el);
+            return;
+        }
+        var fns = watchedFor.get(el);
+        if (!fns) {
+            fns = [];
+            watchedFor.set(el, fns);
+        }
+        if (fns.indexOf(fn) !== -1) {
+            return;
+        }
+        fns.push(fn);
+        fn(el);
+        new MutationObserver(function() {
+            fn(el);
+        }).observe(el, opts);
+    };
+
+    // Filter cards: the number of condition rows, for the count beside the title (was
+    // .filter-group:has([data-filterregion="filters"] > [data-filterregion="filter"]:nth-child(N):last-child)):
+    // N when the last element of a rows region is a row and the N-th; the highest N of the card's regions.
+    var countRows = function(region) {
+        var group = region.closest('.filter-group');
+        if (!group) {
+            return;
+        }
+        var rows = 0;
+        Array.prototype.forEach.call(group.querySelectorAll('[data-filterregion="filters"]'), function(r) {
+            var last = r.lastElementChild;
+            if (last && last.matches('[data-filterregion="filter"]')) {
+                rows = Math.max(rows, r.children.length);
+            }
+        });
+        if (rows) {
+            group.setAttribute('data-salek-rows', String(rows));
+        } else {
+            group.removeAttribute('data-salek-rows');
+        }
+    };
+
+    // The structure conditions of the page header, the title row and other parts: [elements, the
+    // conditions checked on each: [condition, name]]. Each element has the class salek-has-<name>
+    // while it matches the condition (written as it was in the CSS, where salek-has(<name>, …)
+    // now stands for it; the elements can be more than the CSS styles).
+    var conditions = [
+        // The page header (_activity-header.scss, _page-header.scss).
+        ['#page-header', [
+            [':has(.page-context-header .activityiconcontainer)', 'activity-icon'],
+            [':has(#page-navbar .breadcrumb)', 'navbar-breadcrumb'],
+            [':has(.header-actions-container .simplesearchform)', 'header-search'],
+            [':has(#bucourseheader)', 'bucourseheader'],
+            [':has(#page-navbar + .ms-auto > *)', 'page-button'],
+            [':has(#page-navbar + .ms-auto > .simplesearchform)', 'page-search'],
+            [':has(.page-header-image .userinitials)', 'user-initials'],
+            [':has(.page-header-image .userpicture)', 'header-userpicture']
+        ]],
+        ['#page-header > .w-100 > [class~="d-flex"]:first-child', [[':has(.breadcrumb)', 'breadcrumb']]],
+        // (A person's profile: "Message" and the other buttons in the header's first row.)
+        ['#page-header > .w-100', [
+            [':has(> .d-flex:first-child > .ms-auto .btn)', 'header-button'],
+            [':has(#page-navbar .breadcrumb)', 'w100-breadcrumb']
+        ]],
+        ['#topofscroll', [
+            [':has(#page-navbar .breadcrumb-item)', 'breadcrumb-item'],
+            [':has(#page-header .simplesearchform)', 'header-simplesearch']
+        ]],
+        ['#page-header #page-navbar + .ms-auto', [[':has(> .simplesearchform)', 'search']]],
+        // The title row (_page-header.scss, _user-header.scss, _participants-pages.scss).
+        ['div[role="main"] > :is(h2, h3, .h2, .h3, [class~="d-flex"])', [
+            [':has([class~="btn"]:not(.btn-link, .btn-icon))', 'title-button']
+        ]],
+        ['div[role="main"] > [class~="d-flex"]', [[':has(> h2, > h3)', 'title-heading']]],
+        ['.tertiary-navigation', [
+            [':has(.tertiary-navigation-selector, > .navitem:only-child, > [class~="d-flex"] > .navitem:only-child)', 'title-nav'],
+            [':has(.tertiary-navigation-selector)', 'nav-selector'],
+            [':has(.tertiary-navigation-selector .dropdown-toggle)', 'nav-selector-toggle'],
+            [':has(> .singlebutton:only-child [class~="btn-secondary"])', 'back-button'],
+            [':has(> .navitem:only-child > .urlselect)', 'nav-urlselect'],
+            [':has(> [class~="d-flex"] > .navitem > h2)', 'nav-title'],
+            [':has(+ h2)', 'next-h2'],
+            [':has(+ h3)', 'next-h3'],
+            [':has(+ p)', 'next-p'],
+            [':has(+ .otherusersdesc)', 'next-desc']
+        ]],
+        ['.tertiary-navigation .navitem', [
+            [':has(.tertiary-navigation-selector)', 'nav-selector'],
+            [':has(.singlebutton, [class~="btn"], .dropdown-toggle)', 'nav-action'],
+            [':has(.simplesearchform)', 'search-item']
+        ]],
+        ['div[role="main"]', [
+            [':has(> .tertiary-navigation .tertiary-navigation-selector)', 'main-selector'],
+            [':has(> .buttons [class~="btn"], > .singlebutton [class~="btn"], > div.urlselect select[name="jump"], ' +
+                '> [class~="box"] > div.urlselect select[name="jump"])', 'main-action'],
+            [':has(> #action_bar)', 'action-bar'],
+            [':has(> .buttons)', 'buttons'],
+            [':has(> .page-context-header)', 'context-header'],
+            [':has(> .mb-3 > form > [class~="btn"])', 'back-form'],
+            [':has(> h2)', 'h2'],
+            [':has(> .tab-content > #linkcourseadmin)', 'courseadmin-tab'],
+            [':has(> .allocator-ui)', 'allocator'],
+            [':has(> #quiz-timer-wrapper)', 'quiz-timer'],
+            [':has(> a[aria-controls="commentcollapse"][aria-expanded="true"])', 'comments-open'],
+            [':has(#id_attemptoptionsheader .fheader.collapsed)', 'options-closed'],
+            [':has(> .box > .table-responsive)', 'box-table'],
+            [':has(> .tertiary-navigation select.urlselect[name="jump"])', 'scorm-jump']
+        ]],
+        ['div[role="main"] > [class~="box"]', [
+            [':has(> div.urlselect select[name="jump"])', 'jump-select'],
+            [':has(form, fieldset, table, input, select, textarea, button, [role="button"], [role="combobox"])', 'box-controls']
+        ]],
+        ['div[role="main"] div.urlselect', [[':has(select[name="jump"])', 'jump']]],
+        ['div[role="main"] > form.mform', [
+            [':has(> fieldset.collapsible)', 'collapsible'],
+            [':has(> .collapsible-actions)', 'collapsible-actions']
+        ]],
+        ['div[role="main"] > .mb-3', [[':has(> form > [class~="btn"])', 'form-button']]],
+        ['div[role="main"] > .page-context-header', [[':has(> .page-header-image)', 'header-image']]],
+        ['#region-main .page-context-header', [[':has(> .page-header-image :is(.userinitials, .userpicture))', 'user-picture']]],
+        ['body#page-report-competency-index #region-main .clearfix', [
+            [':has(> .float-end .user-competency-course-navigation)', 'competency-nav']
+        ]],
+        // Link pages: the site administration's tabs, the course's reports (_controls.scss).
+        ['#region-main', [
+            [':has(.tab-pane[id^="link"])', 'link-tab'],
+            [':has(> div[role="main"] > .tab-content > .tab-pane[id^="link"])', 'link-tabs'],
+            [':has(> div[role="main"] > .container-fluid > div > ul.list-unstyled[class~="ms-0"])', 'link-list']
+        ]],
+        ['div[role="main"] > *', [[':has(> div > ul.list-unstyled[class~="ms-0"])', 'ms0-list']]],
+        ['.tab-pane[id^="link"] > * > .row', [[':has(ul.list-unstyled > li)', 'list-items']]],
+        // Menus, footers, tables (_spacing.scss, _lists.scss, _mixins.scss).
+        ['body', [
+            [':has(.boost-union-menubar)', 'menubar'],
+            [':has([data-region="grade-panel"].fullwidth)', 'grade-panel-full'],
+            [':has([data-region="grade"] > img[src*="loading"]:only-child)', 'grade-loading'],
+            [':has(.course-content)', 'course-content'],
+            [':has(#region-main .userprofile > .profile_tree)', 'profile-tree'],
+            [':has(.my-action-buttons)', 'my-actions']
+        ]],
+        ['#page', [[':has(#region-main .userprofile > .profile_tree)', 'profile-tree']]],
+        [':root', [[':has(.boost-union-bottom-menu .nav-link)', 'bottom-menu']]],
+        ['#sticky-footer', [
+            [':has(.course-linear-navigation)', 'linear-nav'],
+            [':has([data-groupname="buttonar"])', 'footer-buttons']
+        ]],
+        ['body#page-mod-quiz-report table#attempts tbody > tr', [[':has(> td > .tabledivider)', 'divider']]],
+        // Forms (_forms.scss), also in dialogues and forms Moodle inserts later.
+        ['form.mform', [
+            [':has(> .fitem[data-groupname="buttonar"])', 'buttonar'],
+            [':has(> .fitem[id$="_submitbutton"])', 'submitbutton'],
+            [':has(> #sticky-footer [data-groupname="buttonar"])', 'sticky-buttons'],
+            [':has(~ :not(script))', 'later-sibling']
+        ]],
+        ['form.mform > fieldset', [
+            [':has(+ .fitem[data-groupname="buttonar"])', 'next-buttons'],
+            [':has(+ .fitem[id$="_submitbutton"])', 'next-submit'],
+            [':has(> [class~="d-flex"] .fheader[aria-expanded="false"])', 'closed-section'],
+            [':has(~ .fitem)', 'later-field'],
+            [':has(~ .fdescription)', 'later-description']
+        ]],
+        ['form.mform > fieldset > [class~="d-flex"]', [[':has(> .ftoggler)', 'ftoggler']]],
+        ['form.mform .felement .fitem', [
+            [':has(> [data-fieldtype="submit"])', 'submit-field'],
+            [':has(> [data-fieldtype="button"])', 'button-field']
+        ]],
+        ['.modal-content', [
+            [':has(> .modal-body > form.mform)', 'modal-form'],
+            [':has([data-region="chooser-container"])', 'chooser']
+        ]],
+        // Help buttons, people lists, tables (_components.scss, _mixins.scss, _tables.scss).
+        ['a[data-bs-toggle="popover"]', [[':has(> .fa-circle-question)', 'help-icon']]],
+        ['table:is(.roleassigntable, .groupmanagementtable)', [[':has(#existingcell)', 'existingcell']]],
+        ['table.courseoutcomes td', [[':has(#add)', 'add-button']]],
+        ['.table-responsive', [
+            [':has(> table[class~="table"]:where(.generaltable, .flexible, .rolecap):where(:not(#participants, ' +
+                '.question-bank-table, .gradereport-grader-table, .course-overview-table)))', 'list-table'],
+            [':has(> :not(table))', 'non-table-child']
+        ]],
+        ['table:where(.generaltable, .flexible, .rolecap)', [
+            [':has(> tbody > tr > .c0.sticky-column)', 'sticky-c0'],
+            [':has(> tbody > tr > .c1.sticky-column)', 'sticky-c1'],
+            [':has(> tbody > tr > .c2.sticky-column)', 'sticky-c2'],
+            [':has(> tbody > tr > .c3.sticky-column)', 'sticky-c3'],
+            [':has(> tbody > tr > .c4.sticky-column)', 'sticky-c4']
+        ]],
+        ['tr.section', [[':has(> td > h4)', 'h4-cell']]],
+        // The course page (_course-page.scss), activities (stage 4 parts).
+        ['li.course-section', [
+            [':has(> .section-item > .course-section-header .icons-collapse-expand[aria-expanded="true"])', 'section-open'],
+            [':has(> .section-item > .content li.activity)', 'section-activities'],
+            [':has(li.activity)', 'any-activity'],
+            [':has(.summarytext *)', 'summary-content']
+        ]],
+        ['.course-section-header', [
+            [':has(.icons-collapse-expand[aria-expanded="false"])', 'closed'],
+            [':has(> .salek-section-counts:not([hidden]))', 'counts']
+        ]],
+        ['#region-main > .activity-header', [
+            [':has(> :not(.activity-information))', 'other-part'],
+            [':has(.activity-information > :not(.activity-details))', 'other-information'],
+            [':has(.activity-details > *)', 'details']
+        ]],
+        ['.activity-item', [[':has(.salek-activity-meta)', 'activity-meta']]],
+        ['< .section-collapsemenu', [[':has(> .section-collapsemenu)', 'collapsemenu']]],
+        ['li.activity.modtype_label', [
+            [':has(.activity-altcontent h3)', 'label-h3'],
+            [':has(.activity-altcontent h4)', 'label-h4'],
+            [':has(.activity-altcontent h5)', 'label-h5']
+        ]],
+        ['.collapsable-section', [[':has(> .d-flex [aria-expanded="true"])', 'expanded-row']]],
+        ['#theme_boost-drawers-courseindex .courseindex-section-title', [
+            [':has(.courseindex-chevron[aria-expanded="true"])', 'open-chevron']
+        ]],
+        ['.que', [[':has(.questionflag, .editquestion, .im-controls)', 'que-tools']]],
+        ['.questionflag', [[':has(img.questionflagimage[src*="/i/flagged"])', 'flagged']]],
+        ['#theme_boost-drawers-blocks', [[':has(#mod_quiz_navblock, .block_book_toc)', 'nav-block']]],
+        ['table.salek-quiz-summary', [[':has(.salek-qs-grade, [class*="salek-qs-marks"])', 'qs-grade']]],
+        ['.form-check', [[':has(input[type="radio"])', 'radio']]],
+        ['.block_timeline [data-region="timeline"] > :first-child > [class~="d-flex"] > :last-child', [
+            [':has(input[type="text"])', 'text-input']
+        ]],
+        ['.block-myoverview > [class~="flex-wrap"][class~="gap-2"]', [[':has(> form)', 'form-child']]],
+        ['table.generaltable td.lastcol > a', [[':has(> .icon)', 'icon-child']]],
+        ['.section > .content > table', [[':has(tr)', 'rows']]],
+        ['div[role="main"] > div', [[':has(h2)', 'h2-inside']]],
+        ['< textarea', [[':has(> textarea)', 'textarea']]],
+        ['.course-listitem', [[':has(.summary)', 'summary']]],
+        ['.salek-cm-field', [[':has(select:disabled)', 'disabled-list']]],
+        // Profiles, calendar, files, messages and the other parts (stage 5).
+        ['.userprofile > .page-context-header', [[':has(> .page-header-image)', 'header-image']]],
+        ['[id^="calendar-month-"]', [[':has(> .salek-calpanel)', 'calpanel']]],
+        ['section.block_calendar_month', [[':has(.salek-calpanel)', 'calpanel-in']]],
+        ['.eventlist .event .card-header > .d-inline-block', [[':has(> .icon, > img)', 'icon-or-img']]],
+        ['< .displayunlisted', [[':has(> .displayunlisted)', 'unlisted']]],
+        ['div[role="main"] > [class~="float-end"]', [[':has(> .user-competency-course-navigation)', 'competency-nav-child']]],
+        ['.tox-toolbar__group', [[':has(.tox-tbtn[data-mce-name="moodle_myequation"])', 'myequation']]],
+        ['[id^="filepicker-wrapper-"]', [[':has(.filepicker-container)', 'filepicker']]],
+        ['.filepicker-filelist .filepicker-filename', [[':has(.filepicker-container)', 'filepicker-container']]],
+        ['table.table-striped > tbody > tr', [[':has(+ tr.lastrow > td.c0:empty)', 'empty-last-next']]],
+        ['td.lastcol > a', [[':has(> .icon:only-child)', 'only-icon']]],
+        ['thead th > a', [[':has(> .icon:only-child)', 'only-icon']]],
+        ['.moremenu', [[':has([data-forceintomoremenu="true"])', 'force-more']]],
+        ['.block-myoverview', [[':has(> .flex-wrap.gap-2 > form)', 'actions-form']]],
+        ['.more-nav', [[':has(li[data-key="siteadminnode"])', 'siteadmin']]],
+        ['.message-app .list-group-item-action', [[':has([data-region="unread-count"]:not(.hidden))', 'unread']]],
+        ['.message-app .row > .col-8', [[':has(> [data-region="header-container"] > [data-region]:not(.hidden))', 'open-view']]],
+        ['.message-app .row', [[':has(> .col-8 > [data-region="header-container"] > [data-region]:not(.hidden))', 'open-conversation']]]
+    ];
+    // Parts that change in place: checked again when they change.
+    // The drawers open and close (#page's classes; _layout.scss).
+    var drawers = [['#page-wrapper', [
+        [':has(#page.drawers.show-drawer-left)', 'drawer-left'],
+        [':has(#page.drawers.show-drawer-right)', 'drawer-right']
+    ]]];
+    // A context's permissions: Moodle's script adds the filter (_lists.scss).
+    var capbox = [['.capbox', [[':has(> .advancedoverride + .capabilitysearchui)', 'cap-filter']]]];
+    // A form's sections open and close (the closed-section class; _forms.scss).
+    var sections = [['form.mform > fieldset', [[':has(> [class~="d-flex"] .fheader[aria-expanded="false"])', 'closed-section']]]];
+    // Attributes that change in place (sections opened and closed, a question flagged, the grading
+    // panel widened): [elements watched, what changes in them, the conditions checked again].
+    var changing = [
+        ['.course-content', {subtree: true, attributes: true, attributeFilter: ['aria-expanded', 'hidden']}, [
+            ['li.course-section', [
+                [':has(> .section-item > .course-section-header .icons-collapse-expand[aria-expanded="true"])', 'section-open']
+            ]],
+            ['.course-section-header', [
+                [':has(.icons-collapse-expand[aria-expanded="false"])', 'closed'],
+                [':has(> .salek-section-counts:not([hidden]))', 'counts']
+            ]]
+        ]],
+        ['.collapsable-section', {subtree: true, attributes: true, attributeFilter: ['aria-expanded']}, [
+            ['.collapsable-section', [[':has(> .d-flex [aria-expanded="true"])', 'expanded-row']]]
+        ]],
+        ['#theme_boost-drawers-courseindex', {subtree: true, attributes: true, attributeFilter: ['aria-expanded']}, [
+            ['#theme_boost-drawers-courseindex .courseindex-section-title', [
+                [':has(.courseindex-chevron[aria-expanded="true"])', 'open-chevron']
+            ]]
+        ]],
+        ['.questionflag', {subtree: true, attributes: true, attributeFilter: ['src']}, [
+            ['.questionflag', [[':has(img.questionflagimage[src*="/i/flagged"])', 'flagged']]]
+        ]],
+        // (The messages: their parts shown and hidden by Moodle's script.)
+        ['.message-app', {subtree: true, attributes: true, attributeFilter: ['class']}, [
+            ['.message-app .list-group-item-action', [[':has([data-region="unread-count"]:not(.hidden))', 'unread']]],
+            ['.message-app .row > .col-8', [[':has(> [data-region="header-container"] > [data-region]:not(.hidden))', 'open-view']]],
+            ['.message-app .row', [[':has(> .col-8 > [data-region="header-container"] > [data-region]:not(.hidden))', 'open-conversation']]]
+        ]],
+        // (The course management's lists, turned off and on by Moodle's script.)
+        ['.salek-cm-field', {subtree: true, attributes: true, attributeFilter: ['disabled']}, [
+            ['.salek-cm-field', [[':has(select:disabled)', 'disabled-list']]]
+        ]],
+        ['[data-region="grade-panel"]', {attributes: true, attributeFilter: ['class']}, [
+            ['body', [[':has([data-region="grade-panel"].fullwidth)', 'grade-panel-full']]]
+        ]],
+        ['body#page-question-bank-previewquestion-preview div[role="main"]',
+            {subtree: true, attributes: true, attributeFilter: ['aria-expanded', 'class']}, [
+                ['div[role="main"]', [
+                    [':has(> a[aria-controls="commentcollapse"][aria-expanded="true"])', 'comments-open'],
+                    [':has(#id_attemptoptionsheader .fheader.collapsed)', 'options-closed']
+                ]]
+            ]]
+    ];
+    changing.forEach(function(c) {
+        c.push(function() {
+            apply(c[2]);
+        });
+    });
+    // A menu's current item changes (_mixins.scss).
+    var currentItem = ':has([aria-current="true"], [aria-selected="true"])';
+    // Table rows (_mixins.scss, the list rows): later-row, a row with a row after it that is not
+    // an empty filler (was :has(~ tr:not(.emptyrow))); filler-next, the row before Moodle's hidden
+    // last row holding only a filler cell (was :has(+ tr.lastrow > td.emptyrow:only-child)).
+    // One pass from the end of each row group (with :has() each row looked at all rows after it).
+    var markRows = function(group) {
+        var later = false;
+        for (var row = group.lastElementChild; row; row = row.previousElementSibling) {
+            if (row.tagName !== 'TR') {
+                continue;
+            }
+            var next = row.nextElementSibling;
+            row.classList.toggle('salek-has-later-row', later);
+            row.classList.toggle('salek-has-filler-next', !!next && next.matches('tr.lastrow') &&
+                next.children.length === 1 && next.firstElementChild.matches('td.emptyrow'));
+            if (!row.classList.contains('emptyrow')) {
+                later = true;
+            }
+        }
+    };
+    // The quick way to tell whether an element matches a condition (the same answer as
+    // el.matches(':has(…)'), which looked through the whole of a big part each time): a part of the
+    // condition inside the element, by the browser's search from it; one starting at its children,
+    // among its children first; one beside it (+, ~), by matches().
+    var compoundEnd = function(sel) {
+        var depth = 0;
+        var quote = '';
+        for (var i = 0; i < sel.length; i++) {
+            var ch = sel.charAt(i);
+            if (quote) {
+                quote = ch === quote ? '' : quote;
+            } else if (ch === '"' || ch === "'") {
+                quote = ch;
+            } else if (ch === '(' || ch === '[') {
+                depth++;
+            } else if (ch === ')' || ch === ']') {
+                depth--;
+            } else if (!depth && (ch === ' ' || ch === '>' || ch === '+' || ch === '~' || ch === ',')) {
+                return i;
+            }
+        }
+        return sel.length;
+    };
+    var alternatives = function(arg) {
+        var out = [];
+        var rest = arg.trim();
+        while (rest) {
+            var depth = 0;
+            var quote = '';
+            var i = 0;
+            for (; i < rest.length; i++) {
+                var ch = rest.charAt(i);
+                if (quote) {
+                    quote = ch === quote ? '' : quote;
+                } else if (ch === '"' || ch === "'") {
+                    quote = ch;
+                } else if (ch === '(' || ch === '[') {
+                    depth++;
+                } else if (ch === ')' || ch === ']') {
+                    depth--;
+                } else if (!depth && ch === ',') {
+                    break;
+                }
+            }
+            out.push(rest.slice(0, i).trim());
+            rest = rest.slice(i + 1).trim();
+        }
+        return out;
+    };
+    var compiled = {};
+    var compile = function(cond) {
+        if (compiled[cond]) {
+            return compiled[cond];
+        }
+        var alts = alternatives(cond.slice(5, -1));
+        // (A sibling anywhere in it, + or ~ outside brackets and quotes: matches().)
+        var beside = alts.some(function(a) {
+            var depth = 0;
+            var quote = '';
+            for (var i = 0; i < a.length; i++) {
+                var ch = a.charAt(i);
+                if (quote) {
+                    quote = ch === quote ? '' : quote;
+                } else if (ch === '"' || ch === "'") {
+                    quote = ch;
+                } else if (ch === '(' || ch === '[') {
+                    depth++;
+                } else if (ch === ')' || ch === ']') {
+                    depth--;
+                } else if (!depth && (ch === '+' || ch === '~')) {
+                    return true;
+                }
+            }
+            return false;
+        });
+        compiled[cond] = beside ? {cond: cond} : {alts: alts.map(function(a) {
+            if (a.charAt(0) !== '>') {
+                return {inside: ':scope ' + a};
+            }
+            var tail = a.slice(1).trim();
+            var end = compoundEnd(tail);
+            return {child: tail.slice(0, end), rest: tail.slice(end).trim()};
+        })};
+        return compiled[cond];
+    };
+    var holds = function(el, cond) {
+        var c = compile(cond);
+        if (c.cond) {
+            return el.matches(c.cond);
+        }
+        for (var i = 0; i < c.alts.length; i++) {
+            var alt = c.alts[i];
+            if (alt.inside) {
+                if (el.querySelector(alt.inside)) {
+                    return true;
+                }
+                continue;
+            }
+            for (var child = el.firstElementChild; child; child = child.nextElementSibling) {
+                if (child.matches(alt.child) && (!alt.rest || child.querySelector(':scope ' + alt.rest))) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    };
+    // The elements of a part: the content's own children found among the content's children.
+    var mains = [];
+    var elementsOf = function(base, names) {
+        var prefix = 'div[role="main"] > ';
+        // '< x': the parents of the x elements, and the elements with the class now (it may have
+        // to go). (A condition on the children of any element, as div:has(> textarea), looked for
+        // from the children: not every element of its kind looked at.)
+        if (base.charAt(0) === '<') {
+            var found = [];
+            var add = function(el) {
+                if (el && found.indexOf(el) === -1) {
+                    found.push(el);
+                }
+            };
+            each(base.slice(1), function(child) {
+                add(child.parentElement);
+            });
+            names.forEach(function(name) {
+                each('.salek-has-' + name, add);
+            });
+            return found;
+        }
+        if (base === 'div[role="main"]') {
+            return mains;
+        }
+        if (base.indexOf(prefix) === 0 && compoundEnd(base.slice(prefix.length)) === base.length - prefix.length) {
+            var sel = base.slice(prefix.length);
+            var out = [];
+            mains.forEach(function(m) {
+                for (var child = m.firstElementChild; child; child = child.nextElementSibling) {
+                    if (child.matches(sel)) {
+                        out.push(child);
+                    }
+                }
+            });
+            return out;
+        }
+        return doc.querySelectorAll(base);
+    };
+    var apply = function(list) {
+        mains = Array.prototype.slice.call(doc.querySelectorAll('div[role="main"]'));
+        list.forEach(function(part) {
+            Array.prototype.forEach.call(elementsOf(part[0], part[1].map(function(c) {
+                return c[1];
+            })), function(el) {
+                part[1].forEach(function(c) {
+                    el.classList.toggle('salek-has-' + c[1], holds(el, c[0]));
+                });
+            });
+        });
+    };
+
+    // What a watched part does when it changes (one function each, made once: see watch()).
+    var onPage = function() {
+        apply(drawers);
+    };
+    var onCapbox = function() {
+        apply(capbox);
+    };
+    var onSections = function() {
+        apply(sections);
+    };
+    var onMenu = function(menu) {
+        menu.classList.toggle('salek-has-current-item', holds(menu, currentItem));
+    };
+    // Editing a quiz: questions from a shared bank; a question that can depend on the one before.
+    var onSlots = function(ul) {
+        ul.classList.toggle('salek-has-dependency',
+            !!ul.querySelector('.question_dependency_wrapper:not(.question_dependency_cannot_depend)'));
+        Array.prototype.forEach.call(ul.querySelectorAll('.activityinstance'), function(item) {
+            item.classList.toggle('salek-has-sharedbank', !!item.querySelector(':scope > .sharedbank'));
+        });
+    };
+    // A quiz's reports: the options form with its last part closed (it opens and closes in place).
+    var onReportForm = function(f) {
+        f.classList.toggle('salek-last-part-closed',
+            !!f.querySelector(':scope > fieldset.collapsible:last-of-type > .fcontainer:not(.show)'));
+    };
+
+    // (Its runs and their time, for the theme's speed tools: salek-moodle-dev/perf/checkcost.mjs.)
+    var cost = window.salekStructureCost = {runs: 0, ms: 0, longest: 0};
+    var check = function() {
+        var started = window.performance ? window.performance.now() : 0;
+        checkParts();
+        if (started) {
+            var took = window.performance.now() - started;
+            cost.runs++;
+            cost.ms += took;
+            cost.longest = Math.max(cost.longest, took);
+        }
+    };
+    // (The theme's other scripts that measure the page while it loads, as
+    // theme_boost_union/salek_table_sizer, run it first: the parts' classes change their size.)
+    window.salekStructureCheck = check;
+    var checkParts = function() {
+        var body = doc.body;
+        var main = doc.getElementById('region-main');
+        var page = doc.getElementById('page');
+
+        apply(conditions);
+        if (page) {
+            watch(page, {attributes: true, attributeFilter: ['class']}, onPage);
+        }
+        each('.capbox', function(box) {
+            watch(box, {childList: true}, onCapbox);
+        });
+        each('form.mform', function(form) {
+            watch(form, {subtree: true, attributes: true, attributeFilter: ['aria-expanded']}, onSections);
+        });
+        each('.dropdown-menu', function(menu) {
+            watch(menu, {subtree: true, childList: true, attributes: true, attributeFilter: ['aria-current', 'aria-selected']}, onMenu);
+        });
+        each('tbody, thead, tfoot, table', function(group) {
+            watch(group, {childList: true}, markRows);
+        });
+        changing.forEach(function(c) {
+            each(c[0], function(el) {
+                watch(el, c[1], c[3]);
+            });
+        });
+
+        // The question bank's card layout (Salek core change: core_question view, the hero). Only
+        // added: the list's reload after filtering replaces the hero with it, and the layout no
+        // longer falls back for that moment.
+        if (main && !main.classList.contains('salek-has-qbank-hero') && main.querySelector('.qbank-hero')) {
+            main.classList.add('salek-has-qbank-hero');
+        }
+
+        // The question bank's actions for the selected questions (in the sticky footer). Only
+        // added, as the hero (they go away with the list while it reloads).
+        if (page && !page.classList.contains('salek-has-bulkactions') &&
+                page.querySelector('#sticky-footer #bulkactionsui-container')) {
+            page.classList.add('salek-has-bulkactions');
+        }
+
+        each('.filter-group [data-filterregion="filters"]', function(region) {
+            watch(region, {childList: true}, countRows);
+        });
+
+        // The question bank's categories page: the row holding the "Add category" button.
+        if (body.id === 'page-question-bank-managecategories-category') {
+            each('#region-main div[role="main"] > .d-flex', function(row) {
+                row.classList.toggle('salek-has-primary-action', !!row.querySelector(':scope > div > .btn-primary'));
+            });
+        }
+
+        // Editing a quiz: questions from a shared bank; a question that can depend on the one before.
+        if (body.id === 'page-mod-quiz-edit') {
+            each('#region-main ul.slots', function(slots) {
+                watch(slots, {childList: true, subtree: true, attributes: true, attributeFilter: ['class']}, onSlots);
+            });
+        }
+
+        // A quiz's reports: the options form with its last part closed (it opens and closes in place).
+        if (body.id === 'page-mod-quiz-report') {
+            each('#region-main div[role="main"] > form.mform', function(form) {
+                watch(form, {subtree: true, attributes: true, attributeFilter: ['class']}, onReportForm);
+            });
+        }
+    };
+
+    // Before every frame drawn while the page loads, then once the page is complete.
+    var frame = function() {
+        check();
+        if (doc.readyState === 'loading') {
+            window.requestAnimationFrame(frame);
+        }
+    };
+    window.requestAnimationFrame(frame);
+    // After that, parts that scripts add or take away without telling Moodle's filters (the event
+    // list's table, built by YUI after the page): checked again before the next frame drawn. (Only
+    // elements count: a text that changes, as a quiz's timer, does not.)
+    // (A change made while the browser prepares a frame, by another script's frame callback, as
+    // TinyMCE builds its toolbar, is drawn in that frame: then the check runs once at the end of
+    // the frame, after every frame callback, before the frame is drawn (a ResizeObserver on a
+    // tiny element outside the body, whose width is changed for it); not before the next frame.)
+    var drawing = false;
+    var endOfFrame = null;
+    var probe = null;
+    var dirty = false;
+    var nativeFrame = window.requestAnimationFrame;
+    window.requestAnimationFrame = function(callback) {
+        return nativeFrame.call(window, function(time) {
+            if (!drawing) {
+                drawing = true;
+                window.setTimeout(function() {
+                    drawing = false;
+                }, 0);
+            }
+            return callback(time);
+        });
+    };
+    if (typeof ResizeObserver === 'function') {
+        probe = doc.createElement('div');
+        probe.setAttribute('aria-hidden', 'true');
+        probe.style.cssText = 'position:fixed;top:0;left:-10px;width:1px;height:1px;visibility:hidden;pointer-events:none';
+        endOfFrame = new ResizeObserver(function() {
+            if (dirty) {
+                dirty = false;
+                check();
+            }
+        });
+    }
+    var pending = false;
+    var soon = function() {
+        if (drawing && endOfFrame) {
+            if (!probe.parentNode) {
+                doc.documentElement.appendChild(probe);
+                endOfFrame.observe(probe);
+            }
+            dirty = true;
+            probe.style.width = probe.style.width === '2px' ? '1px' : '2px';
+            return;
+        }
+        if (drawing) {
+            check();
+            return;
+        }
+        if (!pending) {
+            pending = true;
+            window.requestAnimationFrame(function() {
+                pending = false;
+                check();
+            });
+        }
+    };
+    var elementsIn = function(nodes) {
+        for (var i = 0; i < nodes.length; i++) {
+            if (nodes[i].nodeType === 1 && nodes[i].nodeName !== 'SCRIPT') {
+                return true;
+            }
+        }
+        return false;
+    };
+    // Moodle inserting content (core_filters/contentUpdated: new filter rows, a dialogue, the
+    // question list after filtering): checked before the next frame drawn, once however many
+    // parts it inserts (the question bank's columns: 45 at once).
+    doc.addEventListener('core_filters/contentUpdated', function() {
+        soon();
+    });
+    doc.addEventListener('DOMContentLoaded', function() {
+        check();
+        if (typeof MutationObserver === 'function') {
+            new MutationObserver(function(records) {
+                for (var i = 0; i < records.length; i++) {
+                    if (elementsIn(records[i].addedNodes) || elementsIn(records[i].removedNodes)) {
+                        soon();
+                        return;
+                    }
+                }
+            }).observe(doc.body, {childList: true, subtree: true});
+        }
+    });
+})();
+</script>
