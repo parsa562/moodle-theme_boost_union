@@ -5,7 +5,7 @@
    across the sheet under it. The users' count under the line at the start, small and muted.
    On the graphs report the package's name under the line as a section title.
    (Moodle: the menu a small field, the count centred above the table.) */
-body.path-mod-scorm #region-main div[role="main"]:has(> .tertiary-navigation select.urlselect[name="jump"]) {
+body.path-mod-scorm #region-main div[role="main"]#{salek-has(scorm-jump, 0, 3, 1)} {
     > .tertiary-navigation {
         @include salek-title-line;
         // (Over the toolbars' 0: to the sheet's edges, the menu at the content's edge.)

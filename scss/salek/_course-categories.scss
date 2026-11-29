@@ -222,7 +222,7 @@ body#page-course-index-category #page.drawers {
             min-width: 0;
         }
 
-        .navitem:has(.simplesearchform) {
+        .navitem#{salek-has(search-item, 0, 1, 0)} {
             order: 3;
             flex: 1 1 100%;
 

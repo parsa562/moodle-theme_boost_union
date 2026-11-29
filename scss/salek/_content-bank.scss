@@ -23,7 +23,7 @@ body:not(.pagelayout-login) #region-main .content-bank-container {
         gap: 8px;
 
         // "Show unlisted content": the box and its words centred with the buttons.
-        > :has(> .displayunlisted) {
+        > #{salek-has(unlisted, 0, 1, 0)} {
             display: flex;
             align-items: center;
             gap: 8px;
@@ -42,7 +42,7 @@ body:not(.pagelayout-login) #region-main .content-bank-container {
         }
 
         // The two views (icons, list): one joined control.
-        > button[class~="btn"]:has(+ button[class~="btn"]) {
+        > button[class~="btn"]:has(+ button:not(:not(.btn))) {
             border-start-end-radius: 0 !important; /* stylelint-disable-line declaration-no-important */
             border-end-end-radius: 0 !important; /* stylelint-disable-line declaration-no-important */
         }

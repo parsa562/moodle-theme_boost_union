@@ -57,13 +57,13 @@
 
         // (And the last row's, so a row lit up under the mouse keeps the corners; the last row
         // shown, before Moodle's hidden empty filler rows.)
-        > tbody:last-child > tr:not(:has(~ tr:not(.emptyrow))) > :first-child,
-        > tbody:last-child > tr:has(+ tr.lastrow > td.emptyrow:only-child) > :first-child {
+        > tbody:last-child > tr#{salek-has-not(later-row, 0, 1, 1)} > :first-child,
+        > tbody:last-child > tr#{salek-has(filler-next, 0, 3, 2)} > :first-child {
             border-bottom-left-radius: 15px;
         }
 
-        > tbody:last-child > tr:not(:has(~ tr:not(.emptyrow))) > :last-child,
-        > tbody:last-child > tr:has(+ tr.lastrow > td.emptyrow:only-child) > :last-child {
+        > tbody:last-child > tr#{salek-has-not(later-row, 0, 1, 1)} > :last-child,
+        > tbody:last-child > tr#{salek-has(filler-next, 0, 3, 2)} > :last-child {
             border-bottom-right-radius: 15px;
         }
 
@@ -220,7 +220,7 @@ body:not(.pagelayout-login) #region-main .gradetreebox {
 // A list's row actions in its last column, each an icon link alone (the scales' and outcomes' edit
 // and delete): the site's row action buttons, as on the enrolment methods and groupings (Moodle:
 // filled blue icons).
-#region-main table.generaltable td.lastcol > a:has(> .icon:only-child) {
+#region-main table.generaltable td.lastcol > a#{salek-has(only-icon, 0, 2, 0)} {
     @include salek-row-action;
 }
 
@@ -339,15 +339,23 @@ body:not(.pagelayout-login) #region-main .gradetreebox {
 // table looked broken there).
 @include salek-content-scope {
     // (Only a box with nothing but the table: Moodle puts the overview report's titles in its box.)
-    .table-responsive:has(> table[class~="table"]:where(.generaltable, .flexible, .rolecap):where(:not(#{$salek-table-excluded}))):not(:has(> :not(table))),
+    .table-responsive:has(> table.table:where(.generaltable, .flexible, .rolecap):where(:not(#{$salek-table-excluded}))):not(:has(> :not(table))),
     .salek-table-scroll:has(> table:where(.generaltable, .flexible, .rolecap):where(:not(#{$salek-table-excluded}))) {
         border: 1px solid #dfe5ee;
         border-radius: 16px;
+    }
 
-        > table {
-            border: 0 !important; /* stylelint-disable-line declaration-no-important */
-            border-radius: 0 !important; /* stylelint-disable-line declaration-no-important */
-        }
+    // Their tables. (Moodle's box: the classes of templates/salek_structure.mustache. The theme's
+    // box, made by its scripts: each table found by its place beside the list table, itself, before
+    // or after it; the weight keeper: the old weight.)
+    $salek-scroll-table: 'table:where(.generaltable, .flexible, .rolecap):where(:not(#{$salek-table-excluded}))';
+
+    .table-responsive#{salek-has(list-table, 0, 1, 1)}#{salek-has-not(non-table-child, 0, 0, 1)} > table,
+    .salek-table-scroll > #{$salek-scroll-table}#{$salek-w-type},
+    .salek-table-scroll > table:has(~ #{$salek-scroll-table}),
+    .salek-table-scroll > #{$salek-scroll-table} ~ table {
+        border: 0 !important; /* stylelint-disable-line declaration-no-important */
+        border-radius: 0 !important; /* stylelint-disable-line declaration-no-important */
     }
 }
 
@@ -872,7 +880,7 @@ body.jsenabled:not(.salek-ib-ready) #region-main {
             }
         }
 
-        > tbody > tr.section:has(> td > H4) > td {
+        > tbody > tr.section#{salek-has(h4-cell, 0, 0, 2)} > td {
             background-color: transparent;
         }
 
@@ -956,7 +964,7 @@ body.jsenabled:not(.salek-ib-ready) #region-main {
         }
 
         @for $i from 0 through 4 {
-            &:has(> tbody > tr > .c#{$i}.sticky-column) > thead > tr > .c#{$i} {
+            &#{salek-has(sticky-c#{$i}, 0, 2, 2)} > thead > tr > .c#{$i} {
                 position: sticky;
                 left: 0;
                 z-index: 2;

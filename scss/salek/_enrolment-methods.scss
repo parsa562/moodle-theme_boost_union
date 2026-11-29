@@ -1,7 +1,7 @@
 // Salek: enrolment table and row actions. The detached header uses the shared page-header layout.
 
 // (Only with the methods list: the same address also shows the "Delete" confirmation.)
-body#page-enrol-instances #region-main div[role="main"]:has(> [class~="box"] > [class~="table-responsive"]) {
+body#page-enrol-instances #region-main div[role="main"]#{salek-has(box-table, 0, 2, 0)} {
     [class~="table-responsive"] {
         margin: 0;
     }

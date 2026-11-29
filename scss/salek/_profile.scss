@@ -5,8 +5,8 @@
    person's name and "Message" at the start, "Reset page to default" at the end; the breadcrumb
    above the card. Moodle's header puts these in two rows of its own; a grid places them (the
    rows show their children, the card is drawn behind the second row). */
-body:not(.pagelayout-login) #page-header:has(.page-header-image .userinitials),
-body:not(.pagelayout-login) #page-header:has(.page-header-image .userpicture) {
+body:not(.pagelayout-login) #page-header#{salek-has(user-initials, 0, 2, 0)},
+body:not(.pagelayout-login) #page-header#{salek-has(header-userpicture, 0, 2, 0)} {
     > .w-100 {
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto;
@@ -67,7 +67,7 @@ body:not(.pagelayout-login) #page-header:has(.page-header-image .userpicture) {
 
         // (Without it, its empty place left out: "Message" 24px from the card's end, as the
         // picture from the other.)
-        > [class~="d-flex"]:first-child > [class~="ms-auto"]:not(:has([class~="btn"])) {
+        > [class~="d-flex"]:first-child > [class~="ms-auto"]:not(:has(:not(:not(.btn)))) {
             display: none !important; /* stylelint-disable-line declaration-no-important */ // (Over .d-flex.)
         }
 
@@ -78,7 +78,7 @@ body:not(.pagelayout-login) #page-header:has(.page-header-image .userpicture) {
             padding: 20px $salek-space-inset;
         }
 
-        &:has(> [class~="d-flex"]:first-child > [class~="ms-auto"] [class~="btn"]) > [class~="d-flex"]:nth-child(2) {
+        &#{salek-has(header-button, 0, 4, 0)} > [class~="d-flex"]:nth-child(2) {
             grid-column: 1;
             padding-inline-end: 0;
         }
@@ -89,17 +89,17 @@ body:not(.pagelayout-login) #page-header:has(.page-header-image .userpicture) {
             grid-template-columns: minmax(0, 1fr);
 
             // (Only with the button: without it the empty row and its gap made the card 8px taller.)
-            &:has(> [class~="d-flex"]:first-child > [class~="ms-auto"] [class~="btn"])::before {
+            &:has(> .d-flex:first-child > .ms-auto :not(:not(.btn)))::before {
                 grid-row: 2 / 4;
             }
 
             // (With a breadcrumb the header's rows are 8px apart already, _page-header.scss.)
-            &:has(> [class~="d-flex"]:first-child > [class~="ms-auto"] [class~="btn"]) > [class~="d-flex"]:nth-child(2) {
+            &#{salek-has(header-button, 0, 4, 0)} > [class~="d-flex"]:nth-child(2) {
                 padding-inline-end: $salek-space-inset;
                 padding-bottom: 0;
             }
 
-            &:not(:has(#page-navbar .breadcrumb)):has(> [class~="d-flex"]:first-child > [class~="ms-auto"] [class~="btn"]) > [class~="d-flex"]:nth-child(2) {
+            &#{salek-has-not(w100-breadcrumb, 1, 1, 0)}#{salek-has(header-button, 0, 4, 0)} > [class~="d-flex"]:nth-child(2) {
                 padding-bottom: 8px;
             }
 
@@ -242,11 +242,11 @@ body#page-user-preferences #page.drawers #region-main {
 /* The profile in a course (user/view.php): a canvas page as the profile itself, not one sheet: the
    person in a white card at the top (as the profile's header card), the groups as cards under it.
    (The admin SCSS makes only the profile's content area see-through.) */
-body.pagelayout-mypublic #page.drawers:has(#region-main .userprofile > .profile_tree) #region-main {
+body.pagelayout-mypublic #page.drawers#{salek-has(profile-tree, 1, 2, 0)} #region-main {
     background-color: transparent !important; /* stylelint-disable-line declaration-no-important */
 }
 
-body.pagelayout-mypublic #region-main .userprofile > .page-context-header:has(> .page-header-image) {
+body.pagelayout-mypublic #region-main .userprofile > .page-context-header#{salek-has(header-image, 0, 1, 0)} {
     gap: 16px;
     margin: 0 0 $salek-space-stack !important; /* stylelint-disable-line declaration-no-important */
     padding: 20px $salek-space-inset;

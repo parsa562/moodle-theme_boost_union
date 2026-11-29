@@ -7,7 +7,7 @@
        parts take their places in the breadcrumb's row: the icon first, the breadcrumb filling
        the line, then the dates and the buttons.) */
 
-#page-header:has(.page-context-header .activityiconcontainer) {
+#page-header#{salek-has(activity-icon, 0, 2, 0)} {
     > .w-100 {
         padding-inline-start: 8px;
 
@@ -31,7 +31,7 @@
 
     // Without a breadcrumb (error pages, such as a quiz that cannot start): the row as high as
     // with one, the icon on its middle (it stood alone in a short row, on the tab bar's edge).
-    &:not(:has(#page-navbar .breadcrumb)) > .w-100 {
+    &#{salek-has-not(navbar-breadcrumb, 1, 1, 0)} > .w-100 {
         align-content: center;
         align-items: center;
         min-height: 64px;

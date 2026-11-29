@@ -74,7 +74,7 @@ body#page-report-outline-user #region-main div[role="main"] {
     // (The first lesson right under the section's title: one line between them.)
     // (Moodle puts an empty table before each lesson: only the one at the section's start counts;
     // a lesson after another lesson keeps its line.)
-    .section > .content > table:not(:has(tr)):first-child + .subsection,
+    .section > .content > table#{salek-has-not(rows, 0, 0, 1)}:first-child + .subsection,
     .section > .content > .subsection:first-child {
         border-top: 0;
     }

@@ -197,7 +197,7 @@ body#page-mod-wiki-map #region-main div[role="main"] .wiki_navigation_container 
 
 /* Edit: the form's first section right under the title's line, as on the site's other form pages
    (_page-header.scss): there was an empty strip between the two lines. */
-body#page-mod-wiki-edit #region-main div[role="main"] > .wiki_headingtitle ~ form.mform:has(> fieldset.collapsible) { // (An empty element of Moodle's between them.)
+body#page-mod-wiki-edit #region-main div[role="main"] > .wiki_headingtitle ~ form.mform#{salek-has(collapsible, 0, 1, 1)} { // (An empty element of Moodle's between them.)
     margin-top: calc(-1 * #{$salek-page-header-gap}) !important; /* stylelint-disable-line declaration-no-important */
 
     > fieldset:first-of-type > [class~="d-flex"]:has(> .ftoggler) {

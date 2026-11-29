@@ -60,7 +60,7 @@
 
     // A context's permissions: the filter and "Advanced role override" on one line above the table,
     // the filter at the start and the list at the end (Moodle: two lines, the list first).
-    .capbox:has(> .advancedoverride + .capabilitysearchui) {
+    .capbox#{salek-has(cap-filter, 0, 2, 0)} {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
@@ -108,35 +108,63 @@
     // the next label; lines that wrap 8px apart. (Moodle: 4 or 5px everywhere, the next label
     // close to the list before it, as if it were its label.) And the permissions' filter: its
     // label, field and button 8px apart (Moodle: 4px).
-    div:not([hidden]):has(> select + label:not([class~="visually-hidden"]):not([class~="sr-only"]):not([class~="accesshide"])),
+    div:not([hidden]):has(> select + label:not(.visually-hidden):not(.sr-only):not(.accesshide)),
     .capabilitysearchui {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         gap: 8px;
+    }
 
-        > label,
-        > select,
-        > input {
-            margin: 0 !important; /* stylelint-disable-line declaration-no-important */ // (Moodle's .mx-1, .me-1, the labels' 5px.)
-        }
+    // Their parts. (Each found by its place beside the label after a list: that label, its list,
+    // a part before or after the two; no condition on the row itself, which made the browser
+    // restyle much of the page on every change. The weight keepers: the old weight.)
+    // (Classes inside :has() written as classes: as attributes, [class~=…], every class change on the
+    // page made the browser check the :has() rules again.)
+    $salek-list-label: 'select + label:not(.visually-hidden):not(.sr-only):not(.accesshide)';
 
-        > select:has(+ label) {
-            margin-inline-end: 8px !important; /* stylelint-disable-line declaration-no-important */
-        }
+    div:not([hidden]) > #{$salek-list-label}#{$salek-w-type},
+    div:not([hidden]) > label:has(~ #{$salek-list-label}),
+    div:not([hidden]) > #{$salek-list-label} ~ label,
+    div:not([hidden]) > select:has(+ label:not(.visually-hidden):not(.sr-only):not(.accesshide))#{$salek-w-type},
+    div:not([hidden]) > select:has(~ #{$salek-list-label}),
+    div:not([hidden]) > #{$salek-list-label} ~ select,
+    div:not([hidden]) > input:has(~ #{$salek-list-label}),
+    div:not([hidden]) > #{$salek-list-label} ~ input,
+    .capabilitysearchui > label,
+    .capabilitysearchui > select,
+    .capabilitysearchui > input {
+        margin: 0 !important; /* stylelint-disable-line declaration-no-important */ // (Moodle's .mx-1, .me-1, the labels' 5px.)
+    }
+
+    div:not([hidden]) > select:has(+ label:not(.visually-hidden):not(.sr-only):not(.accesshide))#{$salek-w-type}#{$salek-w-type},
+    div:not([hidden]) > select:has(+ label):has(~ #{$salek-list-label}),
+    div:not([hidden]) > #{$salek-list-label} ~ select:has(+ label),
+    .capabilitysearchui > select:has(+ label) {
+        margin-inline-end: 8px !important; /* stylelint-disable-line declaration-no-important */
     }
 
     // Rows of buttons Moodle spaces with .me-1 (the quiz results' "Delete selected attempts" and
     // "Regrade attempts"): 8px apart, also when they wrap (Moodle: 4px, on phones one on the other).
-    div:has(> [class~="btn"][class~="me-1"] + [class~="btn"]) {
+    div:has(> :not(:not(.btn)).me-1 + :not(:not(.btn))) {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         gap: 8px;
+    }
 
-        > [class~="btn"] {
-            margin: 0 !important; /* stylelint-disable-line declaration-no-important */
-        }
+    // Their buttons. (Each found by its place beside the two: the first, the second, one before or
+    // after them; the weight keepers: the old weight.)
+    $salek-button-pair: '[class~="btn"][class~="me-1"] + [class~="btn"]';
+    // (Inside :has(): .btn as :not(:not(.btn)), which the compiler does not copy for the classes that
+    // extend .btn, and which is no attribute: see $salek-list-label.)
+    $salek-button-pair-in-has: ':not(:not(.btn)).me-1 + :not(:not(.btn))';
+
+    div > [class~="btn"][class~="me-1"]:has(+ :not(:not(.btn)))#{$salek-w-class},
+    div > #{$salek-button-pair}#{$salek-w-class},
+    div > [class~="btn"]:has(~ #{$salek-button-pair-in-has}),
+    div > #{$salek-button-pair} ~ [class~="btn"] {
+        margin: 0 !important; /* stylelint-disable-line declaration-no-important */
     }
 
     // A list on its own line starts where the content starts; a second list next to it, or
@@ -350,7 +378,9 @@ body.path-mod-assign #region-main .gradingtable {
 
     tbody > tr:has(> td > .tabledivider) {
         display: none;
+    }
 
+    tbody > tr#{salek-has(divider, 0, 1, 1)} {
         + tr > * {
             background-color: $salek-band-bg;
             font-weight: 600;
@@ -371,17 +401,19 @@ body.path-mod-assign #region-main .gradingtable {
         margin: 0;
         color: $salek-text;
         font-size: .875rem;
+    }
 
-        > select {
-            margin: 0 !important; /* stylelint-disable-line declaration-no-important */
-        }
+    // (Its list: a label with a list child is the one above. The weight keeper stands for its
+    // :has(> select).)
+    label#{$salek-w-type} > select {
+        margin: 0 !important; /* stylelint-disable-line declaration-no-important */
     }
 }
 
 // The bar with two rows (a forum discussion: "Go to all discussions" over the course's "Previous"
 // and "Next"), two bars one on the other: one row, the link in its middle, where the row is empty.
 // On phones the row has no room for it: the page's "Forum" tab goes to the same list.
-#sticky-footer.stickyfooter:has(.course-linear-navigation) {
+#sticky-footer.stickyfooter#{salek-has(linear-nav, 0, 1, 0)} {
     .sticky-footer-supplementary-wrapper {
         position: absolute;
         inset: 0;
@@ -405,7 +437,7 @@ body.path-mod-assign #region-main .gradingtable {
 // Phones: the bar above the phone's bottom bar (Boost Union's bottom menu, 60px), not under it (the
 // course's "Previous" and "Next" were hidden under it).
 @include media-breakpoint-down(md) {
-    :root:has(.boost-union-bottom-menu .nav-link) #sticky-footer.stickyfooter {
+    :root#{salek-has(bottom-menu, 0, 2, 0)} #sticky-footer.stickyfooter {
         bottom: 60px;
     }
 }
@@ -716,9 +748,9 @@ body#page-report-completion-user #region-main div[role="main"] > table tr.cchead
 }
 
 // (Or a button alone in a box of Moodle's: the data requests' "New request", in .mb-1.)
-#region-main div[role="main"] div:has(> [class~="btn"]:only-child):has(+ table),
-#region-main div[role="main"] div:has(> [class~="btn"]:only-child):has(+ .salek-table-scroll),
-#region-main div[role="main"] div:has(> [class~="btn"]:only-child):has(+ .table-responsive) {
+#region-main div[role="main"] div:has(> :not(:not(.btn)):only-child):has(+ table),
+#region-main div[role="main"] div:has(> :not(:not(.btn)):only-child):has(+ .salek-table-scroll),
+#region-main div[role="main"] div:has(> :not(:not(.btn)):only-child):has(+ .table-responsive) {
     margin-bottom: 16px !important; /* stylelint-disable-line declaration-no-important */
 }
 

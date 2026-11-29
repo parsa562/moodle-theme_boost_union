@@ -485,7 +485,9 @@
             justify-self: start;
         }
 
-        &:has(> .sharedbank) img.activityicon {
+        // .salek-has-sharedbank: holds a .sharedbank child (templates/salek_structure.mustache;
+        // same weight as the old :has(> .sharedbank)).
+        &.salek-has-sharedbank img.activityicon {
             grid-row: 1 / span 2;
         }
 
@@ -671,7 +673,10 @@
         }
     }
 
-    ul.slots:has(.question_dependency_wrapper:not(.question_dependency_cannot_depend)) {
+    // .salek-has-dependency: a question in the list can depend on the one before it
+    // (templates/salek_structure.mustache keeps it up to date; twice: the old condition weighed two
+    // classes).
+    ul.slots.salek-has-dependency.salek-has-dependency {
         --salek-quiz-lock: 44px; // (The lock's place: the edit pencil's place moves with it.)
 
         li.section li.activity.slot .question_dependency_wrapper.question_dependency_cannot_depend {
@@ -782,7 +787,7 @@
             margin: 0;
         }
 
-        ul.slots:has(.question_dependency_wrapper:not(.question_dependency_cannot_depend)) li.section li.activity.slot .actions::after {
+        ul.slots.salek-has-dependency.salek-has-dependency li.section li.activity.slot .actions::after {
             content: "";
             order: 3;
             width: 36px;
@@ -860,7 +865,10 @@ body#page-mod-quiz-report #region-main div[role="main"] {
 
 // (With the form's last part closed, the form draws its own line under it: that line is the
 // separator, the next part starts the same distance under it. Two lines one above the other.)
-body#page-mod-quiz-report #region-main div[role="main"] > form.mform:has(> fieldset.collapsible:last-of-type > .fcontainer:not(.show)) {
+// .salek-last-part-closed: kept up to date by templates/salek_structure.mustache (the old
+// condition :has(> fieldset.collapsible:last-of-type > .fcontainer:not(.show)) weighed four classes
+// and a type).
+body#page-mod-quiz-report #region-main div[role="main"] > form.mform.salek-last-part-closed#{$salek-w-class}#{$salek-w-class}#{$salek-w-class}#{$salek-w-type} {
     + .quizattemptcounts,
     + H2,
     + H3 {

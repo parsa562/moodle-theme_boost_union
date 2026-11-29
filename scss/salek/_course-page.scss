@@ -11,7 +11,7 @@
 
 // Only the course page itself: other pages also carry .path-course-view (the course reports
 // page, report/view.php, does) and keep their white sheet.
-body.path-course-view:has(.course-content) #page.drawers #region-main {
+body.path-course-view#{salek-has(course-content, 0, 1, 0)} #page.drawers #region-main {
     background-color: transparent;
 }
 
@@ -37,7 +37,7 @@ body.path-course-view:has(.course-content) #page.drawers #region-main {
 
         // Level 1: the title row of an open section with content becomes a tinted band
         // with a hairline under it.
-        &:has(> .section-item > .course-section-header .icons-collapse-expand[aria-expanded="true"]):has(> .section-item > .content li.activity)
+        &#{salek-has(section-open, 0, 4, 0)}#{salek-has(section-activities, 0, 3, 1)}
             > .section-item > .course-section-header {
             border: 1px solid #fff;
             background-color: $salek-level1-title-bg;
@@ -210,7 +210,9 @@ body.path-course-view:has(.course-content) #page.drawers #region-main {
 // empty parts left 16px, and the content's own top padding another 16px, at the top of the page.
 #region-main > .activity-header:not(:has(> :not(.activity-information))):not(:has(.activity-information > :not(.activity-details))):not(:has(.activity-details > *)) {
     display: none;
+}
 
+#region-main > .activity-header#{salek-has-not(other-part, 0, 1, 0)}#{salek-has-not(other-information, 0, 2, 0)}#{salek-has-not(details, 0, 1, 0)} {
     + [role="main"] > .box.generalbox:first-child {
         padding-top: 0 !important; /* stylelint-disable-line declaration-no-important */ // (Bootstrap .py-3.)
     }
@@ -235,7 +237,12 @@ body.path-course-view:has(.course-content) #page.drawers #region-main {
         opacity: 0;
     }
 
-    .divider:has([class~="btn"].add-content:hover) hr {
+    // (The line and the button in Moodle's divider: the line first, the button in the part after
+    // it. Each found by its place, no condition on the divider itself, which made the browser
+    // restyle much of the page on every change.)
+    .divider > hr:has(~ :not(:not(.btn)).add-content:hover),
+    .divider > hr:has(~ * :not(:not(.btn)).add-content:hover),
+    .divider > [class~="btn"].add-content:hover ~ hr {
         border-top-color: rgba(var(--bs-primary-rgb), .35);
     }
 
@@ -366,13 +373,13 @@ body.path-course-view #region-main {
         white-space: nowrap;
     }
 
-    .course-section-header:has(.icons-collapse-expand[aria-expanded="false"]) > .salek-section-counts {
+    .course-section-header#{salek-has(closed, 0, 2, 0)} > .salek-section-counts {
         display: none;
     }
 
     // (In edit mode the section's menu (⋮, Moodle's .ms-auto) is at the row's end too: the pill
     // before it, beside it. Both pushing to the end put the menu in the middle of the row.)
-    .course-section:not(.delegated-section) > .section-item > .course-section-header:not(:has(.icons-collapse-expand[aria-expanded="false"])):has(> .salek-section-counts:not([hidden])) {
+    .course-section:not(.delegated-section) > .section-item > .course-section-header#{salek-has-not(closed, 0, 2, 0)}#{salek-has(counts, 0, 2, 0)} {
         > .salek-section-counts {
             order: 1;
         }
@@ -398,7 +405,7 @@ body.path-course-view #region-main {
         line-height: 1;
     }
 
-    .delegated-section .course-section-header:has(.icons-collapse-expand[aria-expanded="false"]) > .salek-section-counts {
+    .delegated-section .course-section-header#{salek-has(closed, 0, 2, 0)} > .salek-section-counts {
         display: inline-flex;
     }
 
@@ -457,7 +464,7 @@ body.path-course-view #region-main {
 
     // Without the theme JS (no meta line, see below), the type label is shown under the name.
     // Moodle's .accesshide hides it with !important rules, so these are !important too.
-    .activity-item:not(:has(.salek-activity-meta)) .activityname .instancename > .accesshide {
+    .activity-item#{salek-has-not(activity-meta, 0, 1, 0)} .activityname .instancename > .accesshide {
         position: static !important; /* stylelint-disable-line declaration-no-important */
         display: block;
         width: auto !important; /* stylelint-disable-line declaration-no-important */
@@ -687,7 +694,9 @@ body.path-course-view #region-main .course-content {
 
     .section-list > li.course-section:not(:has(li.activity)):not(:has(.summarytext *)) {
         padding-bottom: 0;
+    }
 
+    .section-list > li.course-section#{salek-has-not(any-activity, 0, 1, 1)}#{salek-has-not(summary-content, 0, 1, 0)} {
         > .section-item > .content {
             display: none;
         }
@@ -750,7 +759,9 @@ body.path-course-view #region-main div:has(> .section-collapsemenu) {
     position: relative;
     height: 0;
     margin: 0 0 16px !important; /* stylelint-disable-line declaration-no-important */ // The gap 5.0 had above the sections.
+}
 
+body.path-course-view #region-main div#{salek-has(collapsemenu, 0, 1, 0)} {
     .section-collapsemenu {
         position: absolute;
         z-index: 1;
@@ -771,7 +782,9 @@ body.path-course-view #region-main div:has(> .section-collapsemenu) {
         justify-content: flex-end;
         height: auto;
         margin: 0 0 12px !important; /* stylelint-disable-line declaration-no-important */
+    }
 
+    body.path-course-view #region-main div#{salek-has(collapsemenu, 0, 1, 0)} {
         .section-collapsemenu {
             position: static;
         }
@@ -886,11 +899,11 @@ $salek-heading-levels: H3, H4, H5; // The editor's three heading sizes. (Capital
     }
 
     // No line right under a heading (unless a lesson follows it).
-    #{$salek-row}.modtype_label:has(.activity-altcontent #{$h}) + li.activity:not(.subsection)::before {
+    #{$salek-row}.modtype_label#{salek-has(label-#{to-lower-case($h)}, 0, 1, 1)} + li.activity:not(.subsection)::before {
         content: none;
     }
 
-    body.path-course-view .course-content li.activity.modtype_label:has(.activity-altcontent #{$h}) > .activity-item.activityinline {
+    body.path-course-view .course-content li.activity.modtype_label#{salek-has(label-#{to-lower-case($h)}, 0, 1, 1)} > .activity-item.activityinline {
         position: relative;
         padding-top: 20px; // As a lesson's title: 24px under the line above,
         padding-bottom: 24px; // 36px over the first activity.

@@ -233,11 +233,18 @@ html[dir="rtl"] body {
         &[class~="form-check-inline"] {
             display: inline-flex;
         }
+    }
 
-        > .form-check-input {
-            float: none;
-            margin: 0;
-        }
+    // (Its box. Found by its place: the checkbox itself, a box before or after it; no condition
+    // on .form-check, which made the browser restyle much of the page on every change. The
+    // weight keeper: the old weight.)
+    $salek-check-box: '.form-check-input[type="checkbox"]:not([role="switch"])';
+
+    .form-check > #{$salek-check-box}#{$salek-w-class},
+    .form-check > .form-check-input:has(~ #{$salek-check-box}),
+    .form-check > #{$salek-check-box} ~ .form-check-input {
+        float: none;
+        margin: 0;
     }
 
     // Radio buttons: the theme's round button, as its checkbox (the browser's grey circles; not the
@@ -386,7 +393,7 @@ html[dir="rtl"] body {
         }
 
         // The search: the rest of the bar, on the bar's own grey.
-        > :last-child:has(input[type="text"]) {
+        > :last-child#{salek-has(text-input, 0, 1, 1)} {
             --salek-field: transparent;
             --salek-field-hover: transparent;
             flex: 1 1 200px;
@@ -448,7 +455,7 @@ html[dir="rtl"] body {
 // 22px, one black, the tab's own group without one, short lines between the groups; the lists
 // small blue links). The untitled group's title, its tab's name: theme JS pagetitle.
 $salek-link-groups: '#region-main .tab-content > .tab-pane[id^="link"] > .container-fluid';
-$salek-link-list: '#region-main div[role="main"] > .container-fluid:has(> div > ul.list-unstyled[class~="ms-0"])';
+$salek-link-list: '#region-main div[role="main"] > [class~="container-fluid"]' + salek-has(ms0-list, 0, 2, 2);
 
 // (Across the sheet, out to its edges: Bootstrap's width and padding off.)
 #{$salek-link-groups},
@@ -508,7 +515,7 @@ $salek-link-list: '#region-main div[role="main"] > .container-fluid:has(> div > 
     // (A group without links, the site administration's Users tab's own: left out; it showed a
     // title band right over the next one. The group after it is then the first.)
     // (Moodle puts a line, hidden here, between the groups.)
-    > .row:not(:has(ul.list-unstyled > li)) {
+    > .row#{salek-has-not(list-items, 0, 1, 2)} {
         display: none;
 
         + .row,
@@ -519,8 +526,8 @@ $salek-link-list: '#region-main div[role="main"] > .container-fluid:has(> div > 
 }
 
 // The links right under the title's line and at the sheet's end (no space over or under them).
-#region-main:has(> div[role="main"] > .tab-content > .tab-pane[id^="link"]),
-#region-main:has(> div[role="main"] > .container-fluid > div > ul.list-unstyled[class~="ms-0"]) {
+#region-main#{salek-has(link-tabs, 0, 4, 1)},
+#region-main#{salek-has(link-list, 0, 4, 3)} {
     padding-bottom: 0 !important; /* stylelint-disable-line declaration-no-important */
 
     div[role="main"] > h2 {
@@ -534,12 +541,12 @@ $salek-link-list: '#region-main div[role="main"] > .container-fluid:has(> div > 
 
 // The site administration has no title in its sheet (its tabs are the tab bar over it): the
 // first group's band at the sheet's top, with its corners.
-body#page-admin-search #region-main:has(.tab-pane[id^="link"]) {
+body#page-admin-search #region-main#{salek-has(link-tab, 0, 2, 0)} {
     padding-top: 0 !important; /* stylelint-disable-line declaration-no-important */
 
     .tab-pane[id^="link"] > .container-fluid > .row:first-child > [class~="col-sm-3"] > :is(h3, h4, .salek-group-title),
-    .tab-pane[id^="link"] > .container-fluid > .row:first-child:not(:has(ul.list-unstyled > li)) + .row > [class~="col-sm-3"] > :is(h3, h4, .salek-group-title),
-    .tab-pane[id^="link"] > .container-fluid > .row:first-child:not(:has(ul.list-unstyled > li)) + hr + .row > [class~="col-sm-3"] > :is(h3, h4, .salek-group-title) {
+    .tab-pane[id^="link"] > .container-fluid > .row:first-child#{salek-has-not(list-items, 0, 1, 2)} + .row > [class~="col-sm-3"] > :is(h3, h4, .salek-group-title),
+    .tab-pane[id^="link"] > .container-fluid > .row:first-child#{salek-has-not(list-items, 0, 1, 2)} + hr + .row > [class~="col-sm-3"] > :is(h3, h4, .salek-group-title) {
         border-start-start-radius: $salek-card-radius;
         border-start-end-radius: $salek-card-radius;
     }
@@ -549,7 +556,7 @@ body#page-admin-search #region-main:has(.tab-pane[id^="link"]) {
 // "page-r"): its tabs a small switch at the end of the title's row, the chosen one in the brand
 // colour (Moodle: a tab bar of its own under the title); on phones under the title, as wide as
 // the content.
-#region-main div[role="main"]:has(> .tab-content > #linkcourseadmin) {
+#region-main div[role="main"]#{salek-has(courseadmin-tab, 1, 1, 0)} {
     position: relative;
 
     > h2 {
@@ -969,7 +976,11 @@ body:not(.pagelayout-frontpage) #page.drawers #region-main {
 
     // Grouped value lists (question categories) start with an empty "nothing chosen" option;
     // it showed as an empty highlighted box at the top.
-    .form-autocomplete-suggestions:has(.suggestions-heading) > li[data-value=""]:first-child:not(.suggestions-heading) {
+    // (A heading in the list: after this first option, inside a later one or inside it. No
+    // condition on the list itself, which made the browser restyle much of the page on every change.)
+    .form-autocomplete-suggestions > li[data-value=""]:first-child:not(.suggestions-heading):has(~ .suggestions-heading),
+    .form-autocomplete-suggestions > li[data-value=""]:first-child:not(.suggestions-heading):has(~ * .suggestions-heading),
+    .form-autocomplete-suggestions > li[data-value=""]:first-child:not(.suggestions-heading):has(.suggestions-heading) {
         display: none !important; /* stylelint-disable-line declaration-no-important */ // Moodle's JS sets display inline.
     }
 }

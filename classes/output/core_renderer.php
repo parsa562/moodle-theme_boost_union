@@ -408,6 +408,20 @@ class core_renderer extends core_renderer_intermediate {
     }
 
     /**
+     * The standard tags that should be output just inside the start of the <body> tag.
+     *
+     * Salek: first the theme's structure check (theme_boost_union/salek_structure), which gives
+     * parts of the page classes saying what they hold, before every frame the browser draws while
+     * the page loads. Here, it is on every page whatever its layout.
+     *
+     * @return string HTML fragment.
+     */
+    public function standard_top_of_body_html() {
+        return $this->render_from_template('theme_boost_union/salek_structure', []) .
+            parent::standard_top_of_body_html();
+    }
+
+    /**
      * Returns HTML attributes to use within the body tag. This includes an ID and classes.
      *
      * This renderer function is copied and modified from /lib/classes/output/core_renderer.php

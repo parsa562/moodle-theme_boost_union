@@ -17,7 +17,7 @@ body#page-admin-tool-lp-coursecompetencies #region-main div[role="main"] {
         padding-bottom: calc(19px + (#{$salek-control-height} - 1.4em) / 2); // (19px: and its 1px line.)
     }
 
-    > [class~="float-end"]:has(> .user-competency-course-navigation) {
+    > [class~="float-end"]#{salek-has(competency-nav-child, 0, 1, 0)} {
         position: relative;
         z-index: 1;
         margin: -1px 0 0 16px !important; /* stylelint-disable-line declaration-no-important */ // (Its middle on the title's.)
@@ -68,7 +68,7 @@ body#page-admin-tool-lp-coursecompetencies #region-main div[role="main"] {
     }
 
     @include media-breakpoint-down(md) {
-        > [class~="float-end"]:has(> .user-competency-course-navigation) {
+        > [class~="float-end"]#{salek-has(competency-nav-child, 0, 1, 0)} {
             float: none !important; /* stylelint-disable-line declaration-no-important */
             margin: 0 0 16px !important; /* stylelint-disable-line declaration-no-important */
 

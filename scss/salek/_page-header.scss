@@ -8,7 +8,7 @@
     // the page selector, without extra space above it.
     div[role="main"] > #maincontent + h2,
     div[role="main"] > #maincontent + h3,
-    div[role="main"] > .tertiary-navigation:not(:has(.tertiary-navigation-selector)) + h2,
+    div[role="main"] > .tertiary-navigation#{salek-has-not(nav-selector, 0, 1, 0)} + h2,
     div[role="main"] > h2:first-child,
     div[role="main"] > #addmembersform > h3[class~="main"]:first-child,
     div[role="main"] > #addadmisform > h3[class~="main"]:first-child {
@@ -20,9 +20,9 @@
     }
 
     // Actions embedded in a heading or grouped beside it share the same title row.
-    div[role="main"] > :is(h2, h3):has([class~="btn"]:not(.btn-link, .btn-icon)),
+    div[role="main"] > :is(h2, h3)#{salek-has(title-button, 0, 2, 0)},
     div[role="main"] > .badges-heading,
-    div[role="main"] > [class~="d-flex"]:has(> H2, > H3):has([class~="btn"]:not(.btn-link, .btn-icon)) {
+    div[role="main"] > [class~="d-flex"]#{salek-has(title-heading, 0, 0, 1)}#{salek-has(title-button, 0, 2, 0)} {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
@@ -69,7 +69,7 @@
         }
     }
 
-    div[role="main"] > :is(h2, h3):has([class~="btn"]:not(.btn-link, .btn-icon)) {
+    div[role="main"] > :is(h2, h3)#{salek-has(title-button, 0, 2, 0)} {
         @include media-breakpoint-down(md) {
             > :is(.float-end, .float-start, .singlebutton, .btn-group, [class~="d-flex"]) {
                 flex-basis: 100%;
@@ -81,7 +81,7 @@
     // selector or a single list: the selector as the title, the tools next to it, the main
     // button at the end. (Toolbars without a selector, like assignment grading with its search,
     // filters and dividers, keep Moodle's layout.)
-    .tertiary-navigation:has(.tertiary-navigation-selector, > .navitem:only-child, > [class~="d-flex"] > .navitem:only-child) {
+    .tertiary-navigation#{salek-has(title-nav, 0, 3, 0)} {
         margin: 0 0 $salek-page-header-gap;
         padding: 0;
         border-bottom: 0; // Moodle's line under report headers (.full-width-bottom-border): the 24px gap separates.
@@ -110,12 +110,12 @@
             }
 
             // (On phones the button goes under the title, at the start.)
-            > .navitem:not(:first-child):has(.singlebutton, [class~="btn"], .dropdown-toggle):not(:has(.tertiary-navigation-selector)) {
+            > .navitem:not(:first-child)#{salek-has(nav-action, 0, 1, 0)}#{salek-has-not(nav-selector, 0, 1, 0)} {
                 @include media-breakpoint-up(md) {
                     margin-inline-start: auto !important; /* stylelint-disable-line declaration-no-important */
                 }
 
-                & ~ .navitem:has(.singlebutton, [class~="btn"], .dropdown-toggle):not(:has(.tertiary-navigation-selector)),
+                & ~ .navitem#{salek-has(nav-action, 0, 1, 0)}#{salek-has-not(nav-selector, 0, 1, 0)},
                 & ~ [class~="d-flex"] {
                     margin-inline-start: 0 !important; /* stylelint-disable-line declaration-no-important */
                 }
@@ -144,7 +144,7 @@
     // .container-fluid set them 12px in).
     // (Not the report toolbars with their title inside, which have the title area's insets: see
     // "Report toolbars" below.)
-    div[role="main"] > .tertiary-navigation:not(:has(.tertiary-navigation-selector, > .navitem:only-child, > [class~="d-flex"] > .navitem:only-child)):not(:has(> [class~="d-flex"] > .navitem > H2)) {
+    div[role="main"] > .tertiary-navigation:not(:has(.tertiary-navigation-selector, > .navitem:only-child, > .d-flex > .navitem:only-child)):not(:has(> .d-flex > .navitem > H2)) {
         padding-inline: 0;
     }
 
@@ -164,7 +164,7 @@
         }
 
         // Secondary choices in a title band are fields, not page titles or primary actions.
-        &:has(.tertiary-navigation-selector) .select-menu:not(.tertiary-navigation-selector *, .dropdown-menu *) > [class~="btn"].dropdown-toggle[role="combobox"] {
+        &#{salek-has(nav-selector, 0, 1, 0)} .select-menu:not(.tertiary-navigation-selector *, .dropdown-menu *) > [class~="btn"].dropdown-toggle[role="combobox"] {
             @include salek-title-action;
             @include salek-button-soft;
             --bs-btn-bg: var(--salek-field, #{$salek-field-bg});
@@ -200,18 +200,22 @@
         }
 
         // Moodle includes a caret element for named action-menu triggers, not icon-only menus.
-        &:has(.tertiary-navigation-selector) .action-menu-trigger > .dropdown > [class~="btn"].dropdown-toggle:has(> .caret):not(.dropdown-menu *) {
+        &#{salek-has(nav-selector, 0, 1, 0)} .action-menu-trigger > .dropdown > [class~="btn"].dropdown-toggle:has(> .caret):not(.dropdown-menu *) {
             @include salek-title-action;
             font-weight: 600 !important; /* stylelint-disable-line declaration-no-important */
 
             &:not([class*="btn-"]) {
                 @include salek-button-soft;
             }
+        }
 
-            > .caret {
-                display: none;
-            }
+        // (Its caret: a toggle with a caret child is the one above. The weight keeper stands for
+        // its :has(> .caret).)
+        &#{salek-has(nav-selector, 0, 1, 0)} .action-menu-trigger > .dropdown > [class~="btn"].dropdown-toggle:not(.dropdown-menu *)#{$salek-w-class} > .caret {
+            display: none;
+        }
 
+        &#{salek-has(nav-selector, 0, 1, 0)} .action-menu-trigger > .dropdown > [class~="btn"].dropdown-toggle:has(> .caret):not(.dropdown-menu *) {
             &::after {
                 flex-shrink: 0;
                 margin: 0;
@@ -226,7 +230,11 @@
             max-width: 100%;
             gap: 0;
             border-radius: $salek-button-radius;
+        }
 
+        // (Its buttons: a group with such a button child is the one above. The weight keeper
+        // stands for its :has(> [aria-pressed]).)
+        .btn-group[role="group"]:not(.dropdown-menu *)#{$salek-w-class} {
             > [class~="btn"][aria-pressed] {
                 @include salek-title-action;
                 flex: 1 1 auto;
@@ -280,11 +288,11 @@
 
     // A lone secondary button before the title ("Back" to the roles when assigning one): at the
     // end of the title's row, with an arrow back (md and up; on phones it stays above the title).
-    $salek-back-nav: '.tertiary-navigation:not(#action_bar):has(> .singlebutton:only-child [class~="btn-secondary"])';
+    $salek-back-nav: '.tertiary-navigation:not(#action_bar)' + salek-has(back-button, 0, 3, 0);
 
     @include media-breakpoint-up(md) {
         // (The button found without :has() inside :has(), which browsers do not allow.)
-        div[role="main"]:has(> .tertiary-navigation:not(#action_bar) > .singlebutton:only-child [class~="btn-secondary"]) {
+        div[role="main"]:has(> .tertiary-navigation:not(#action_bar) > .singlebutton:only-child :not(:not(.btn-secondary))) {
             position: relative;
         }
 
@@ -325,7 +333,7 @@
     // A title with what it applies to under it ("Permissions in course: …", checking permissions):
     // the two together, a line across the sheet under them (to the sheet's edges: its padding is
     // 24px, 16px on phones).
-    div[role="main"] > .tertiary-navigation:has(.tertiary-navigation-selector) + h2 {
+    div[role="main"] > .tertiary-navigation#{salek-has(nav-selector, 0, 1, 0)} + h2 {
         @include salek-title-line;
         margin-top: calc(4px - #{$salek-page-header-gap}); // 4px under the title row (its 24px margin).
         color: $salek-text;
@@ -336,7 +344,7 @@
     // Overrides (quiz, assignment, lesson): Moodle's heading under the title only repeats the title
     // (the menu's chosen item, "User overrides"): read out, not shown; its line stays, 20px under
     // the title row as on the other pages.
-    @at-root body:is(#page-mod-quiz-overrides, #page-mod-assign-overrides, #page-mod-lesson-overrides) #region-main div[role="main"] > .tertiary-navigation:has(.tertiary-navigation-selector) + h2 {
+    @at-root body:is(#page-mod-quiz-overrides, #page-mod-assign-overrides, #page-mod-lesson-overrides) #region-main div[role="main"] > .tertiary-navigation#{salek-has(nav-selector, 0, 1, 0)} + h2 {
         margin-top: calc(-1 * #{$salek-page-header-gap});
         color: transparent;
         font-size: 0;
@@ -344,7 +352,7 @@
     }
 
     // (The permissions table's box adds its own space above it: the 24px under the line are enough.)
-    div[role="main"] > .tertiary-navigation:has(.tertiary-navigation-selector) + h2 + [class~="box"] {
+    div[role="main"] > .tertiary-navigation#{salek-has(nav-selector, 0, 1, 0)} + h2 + [class~="box"] {
         padding-top: 0 !important; /* stylelint-disable-line declaration-no-important */
     }
 
@@ -367,11 +375,11 @@ $salek-sheet-page: "body:not(.pagelayout-login):not(.pagelayout-frontpage)" +
 #{$salek-sheet-page} #region-main div[role="main"] {
     > #maincontent + h2,
     > #maincontent + h3,
-    > .tertiary-navigation:not(:has(.tertiary-navigation-selector)) + h2,
+    > .tertiary-navigation#{salek-has-not(nav-selector, 0, 1, 0)} + h2,
     > h2:first-child,
     > #addmembersform > h3[class~="main"]:first-child,
     > #addadmisform > h3[class~="main"]:first-child,
-    > [class~="d-flex"]:has(> H2, > H3):has([class~="btn"]:not(.btn-link, .btn-icon)),
+    > [class~="d-flex"]:has(> H2, > H3):has(:not(:not(.btn)):not(.btn-link, .btn-icon)),
     > .badges-heading {
         @include salek-title-line;
     }
@@ -387,7 +395,7 @@ $salek-sheet-page: "body:not(.pagelayout-login):not(.pagelayout-frontpage)" +
 
     // Some forms render their introduction as a centred box rather than a heading or paragraph.
     // Only a text box between the page selector and its form belongs to the title band.
-    > .tertiary-navigation:has(.tertiary-navigation-selector) + [class~="box"].centerpara:has(+ form.mform):not(:has(form, fieldset, table, input, select, textarea, button, [role="button"], [role="combobox"])) {
+    > .tertiary-navigation#{salek-has(nav-selector, 0, 1, 0)} + [class~="box"].centerpara:has(+ form.mform):not(:has(form, fieldset, table, input, select, textarea, button, [role="button"], [role="combobox"])) {
         @include salek-title-line;
         margin-top: calc(4px - #{$salek-page-header-gap});
         padding-block: 0 20px !important; /* stylelint-disable-line declaration-no-important */
@@ -397,7 +405,7 @@ $salek-sheet-page: "body:not(.pagelayout-login):not(.pagelayout-frontpage)" +
         text-align: start;
     }
 
-    > .tertiary-navigation:has(.tertiary-navigation-selector):has(+ [class~="box"].centerpara + form.mform):not(:has(+ [class~="box"].centerpara :is(form, fieldset, table, input, select, textarea, button, [role="button"], [role="combobox"]))) {
+    > .tertiary-navigation:has(.tertiary-navigation-selector):has(+ .box.centerpara + form.mform):not(:has(+ .box.centerpara :is(form, fieldset, table, input, select, textarea, button, [role="button"], [role="combobox"]))) {
         margin-inline: 0;
         padding: 0;
         border-bottom: 0 !important; /* stylelint-disable-line declaration-no-important */
@@ -405,13 +413,13 @@ $salek-sheet-page: "body:not(.pagelayout-login):not(.pagelayout-frontpage)" +
 
     // A form of sections right under the title: its first section starts at the line (there was
     // an empty strip between the two). (Moodle puts an empty .clearer between them on some pages.)
-    > #maincontent + h2 + form.mform:has(> fieldset.collapsible),
-    > #maincontent + h3 + form.mform:has(> fieldset.collapsible),
-    > h2:first-child + form.mform:has(> fieldset.collapsible),
-    > .tertiary-navigation + form.mform:has(> fieldset.collapsible),
-    > .tertiary-navigation + h2 + form.mform:has(> fieldset.collapsible),
-    > .tertiary-navigation + h2 + .clearer + form.mform:has(> fieldset.collapsible),
-    > .tertiary-navigation:has(.tertiary-navigation-selector) + [class~="box"].centerpara:not(:has(form, fieldset, table, input, select, textarea, button, [role="button"], [role="combobox"])) + form.mform:has(> fieldset.collapsible) {
+    > #maincontent + h2 + form.mform#{salek-has(collapsible, 0, 1, 1)},
+    > #maincontent + h3 + form.mform#{salek-has(collapsible, 0, 1, 1)},
+    > h2:first-child + form.mform#{salek-has(collapsible, 0, 1, 1)},
+    > .tertiary-navigation + form.mform#{salek-has(collapsible, 0, 1, 1)},
+    > .tertiary-navigation + h2 + form.mform#{salek-has(collapsible, 0, 1, 1)},
+    > .tertiary-navigation + h2 + .clearer + form.mform#{salek-has(collapsible, 0, 1, 1)},
+    > .tertiary-navigation#{salek-has(nav-selector, 0, 1, 0)} + [class~="box"].centerpara#{salek-has-not(box-controls, 0, 1, 0)} + form.mform#{salek-has(collapsible, 0, 1, 1)} {
         margin-top: calc(-1 * #{$salek-page-header-gap});
 
         // The page header already owns this boundary; the first form section must not draw it again.
@@ -421,7 +429,7 @@ $salek-sheet-page: "body:not(.pagelayout-login):not(.pagelayout-frontpage)" +
 
         @include media-breakpoint-down(md) {
             // On phones "Expand all" occupies its own row before the first section.
-            &:has(> .collapsible-actions) > fieldset:first-of-type > [class~="d-flex"]:has(> .ftoggler) {
+            &#{salek-has(collapsible-actions, 0, 1, 0)} > fieldset:first-of-type > [class~="d-flex"]:has(> .ftoggler) {
                 border-top: 1px solid $salek-form-section-line;
             }
         }
@@ -431,8 +439,8 @@ $salek-sheet-page: "body:not(.pagelayout-login):not(.pagelayout-frontpage)" +
     // A title row with nothing of the header after it. (!important: Moodle's .border-bottom.
     // H2, H3 in capitals: the compiler rewrites h2 and h3 into broken copies inside :has(), which
     // made browsers drop the rule; browsers read tag names in any case.)
-    > .tertiary-navigation:has(.tertiary-navigation-selector .dropdown-toggle):has(+ H3),
-    > .tertiary-navigation:has(.tertiary-navigation-selector, > .navitem:only-child, > [class~="d-flex"] > .navitem:only-child):not(:has(+ H2)):not(:has(+ H3)):not(:has(+ p)):not(:has(+ .otherusersdesc)) {
+    > .tertiary-navigation#{salek-has(nav-selector-toggle, 0, 2, 0)}#{salek-has(next-h3, 0, 0, 1)},
+    > .tertiary-navigation#{salek-has(title-nav, 0, 3, 0)}#{salek-has-not(next-h2, 0, 0, 1)}#{salek-has-not(next-h3, 0, 0, 1)}#{salek-has-not(next-p, 0, 0, 1)}#{salek-has-not(next-desc, 0, 1, 0)} {
         @include salek-title-line;
         width: auto !important; /* stylelint-disable-line declaration-no-important */ // Moodle's .full-width-bottom-border sets one.
         border-bottom: 1px solid $salek-line !important; /* stylelint-disable-line declaration-no-important */
@@ -457,7 +465,7 @@ $salek-sheet-page: "body:not(.pagelayout-login):not(.pagelayout-frontpage)" +
 
 // Detached actions belong to the selector's header band, even when Moodle renders them
 // after the table. Form footers and content toolbars are deliberately not promoted.
-#{$salek-sheet-page} #region-main div[role="main"]:has(> .tertiary-navigation .tertiary-navigation-selector):has(> .buttons [class~="btn"], > .singlebutton [class~="btn"], > div.urlselect select[name="jump"], > [class~="box"] > div.urlselect select[name="jump"]) {
+#{$salek-sheet-page} #region-main div[role="main"]#{salek-has(main-selector, 0, 2, 0)}#{salek-has(main-action, 0, 3, 2)} {
     position: relative;
     display: flex;
     flex-wrap: wrap;
@@ -465,7 +473,7 @@ $salek-sheet-page: "body:not(.pagelayout-login):not(.pagelayout-frontpage)" +
     column-gap: 16px;
 
     > *,
-    > [class~="box"]:has(> div.urlselect select[name="jump"]) > * {
+    > [class~="box"]#{salek-has(jump-select, 0, 2, 2)} > * {
         flex: 0 0 100%;
         order: 3;
         min-width: 0;
@@ -477,7 +485,7 @@ $salek-sheet-page: "body:not(.pagelayout-login):not(.pagelayout-frontpage)" +
         inset-inline-start: 0;
     }
 
-    > [class~="box"]:has(> div.urlselect select[name="jump"]) {
+    > [class~="box"]#{salek-has(jump-select, 0, 2, 2)} {
         display: contents;
     }
 
@@ -507,8 +515,8 @@ $salek-sheet-page: "body:not(.pagelayout-login):not(.pagelayout-frontpage)" +
 
     > .buttons,
     > .singlebutton,
-    > div.urlselect:has(select[name="jump"]),
-    > [class~="box"] > div.urlselect:has(select[name="jump"]) {
+    > div.urlselect#{salek-has(jump, 0, 1, 1)},
+    > [class~="box"] > div.urlselect#{salek-has(jump, 0, 1, 1)} {
         display: flex;
         flex: 0 1 auto;
         flex-wrap: wrap;
@@ -539,8 +547,8 @@ $salek-sheet-page: "body:not(.pagelayout-login):not(.pagelayout-frontpage)" +
     }
 
     // A jump-select is an action: keep its native form and options, with its label on top.
-    > div.urlselect:has(select[name="jump"]),
-    > [class~="box"] > div.urlselect:has(select[name="jump"]) {
+    > div.urlselect#{salek-has(jump, 0, 1, 1)},
+    > [class~="box"] > div.urlselect#{salek-has(jump, 0, 1, 1)} {
         form {
             display: grid !important; /* stylelint-disable-line declaration-no-important */
             grid-template-columns: minmax(0, 1fr);
@@ -612,7 +620,7 @@ $salek-sheet-page: "body:not(.pagelayout-login):not(.pagelayout-frontpage)" +
 
 // Breadcrumb and search-only rows share one height; only the breadcrumb sits below the centre.
 // Enhanced course headers keep their own layout.
-#page-header:where(:has(#page-navbar .breadcrumb), :has(.header-actions-container .simplesearchform)):where(:not(:has(#bucourseheader))) > .w-100 {
+#page-header:where(.salek-has-navbar-breadcrumb, .salek-has-header-search):where(:not(.salek-has-bucourseheader)) > .w-100 {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -637,7 +645,7 @@ $salek-sheet-page: "body:not(.pagelayout-login):not(.pagelayout-frontpage)" +
 // header (Moodle 5.3 moved the button down with the breadcrumb, and 8px more, .mt-2, so it
 // touched the tabs). Without a breadcrumb (the tag search) 16px between it and the sheet.
 // Only these pages (and not the profiles: their own header).
-body:not(.pagelayout-mypublic) #page-header:has(#page-navbar + .ms-auto > *) {
+body:not(.pagelayout-mypublic) #page-header#{salek-has(page-button, 1, 1, 0)} {
     #page-navbar + .ms-auto > .simplesearchform[class~="mt-2"] {
         margin-top: 0 !important; /* stylelint-disable-line declaration-no-important */
     }
@@ -645,18 +653,20 @@ body:not(.pagelayout-mypublic) #page-header:has(#page-navbar + .ms-auto > *) {
     // (The row is moved 8px down for the breadcrumb: the button back up.)
     > .w-100 > [class~="d-flex"]:first-child:has(.breadcrumb) {
         align-items: center;
+    }
 
+    > .w-100 > [class~="d-flex"]:first-child#{salek-has(breadcrumb, 0, 1, 0)} {
         > #page-navbar + .ms-auto {
             transform: translateY(-8px);
         }
     }
 
-    &:not(:has(#page-navbar .breadcrumb)) {
+    &#{salek-has-not(navbar-breadcrumb, 1, 1, 0)} {
         margin-bottom: 16px;
     }
 
     @include media-breakpoint-down(md) {
-        &:has(#page-navbar .breadcrumb):has(#page-navbar + .ms-auto > .simplesearchform) {
+        &#{salek-has(navbar-breadcrumb, 1, 1, 0)}#{salek-has(page-search, 1, 2, 0)} {
             margin-bottom: 8px;
 
             // (The activity's icon on the breadcrumb's line, the lower one, not between the two.)
@@ -670,7 +680,7 @@ body:not(.pagelayout-mypublic) #page-header:has(#page-navbar + .ms-auto > *) {
 
     // (Phones: as there, the search on its own line above the breadcrumb, across the header.)
     @include media-breakpoint-down(md) {
-        #page-navbar + .ms-auto:has(> .simplesearchform) {
+        #page-navbar + .ms-auto#{salek-has(search, 0, 1, 0)} {
             flex: 1 1 100%;
             order: -1;
             margin: -8px 0 24px !important; /* stylelint-disable-line declaration-no-important */
@@ -686,7 +696,7 @@ body:not(.pagelayout-mypublic) #page-header:has(#page-navbar + .ms-auto > *) {
 }
 
 // On phones the search sits above the breadcrumb rather than squeezing its text.
-#page-header:has(.header-actions-container .simplesearchform) > .w-100 {
+#page-header#{salek-has(header-search, 0, 2, 0)} > .w-100 {
     > [class~="d-flex"]:first-child:has(.breadcrumb) {
         @include media-breakpoint-down(md) {
             flex-basis: 100%;
@@ -703,7 +713,7 @@ body:not(.pagelayout-mypublic) #page-header:has(#page-navbar + .ms-auto > *) {
 // Report pages whose tertiary navigation is a single list of reports ("Grades", "Responses",
 // "Statistics" on quiz results, and other activity reports): the list reads as the page title,
 // like the page selector: large text, no frame, the arrow in a round button.
-body:not(.pagelayout-login) #region-main > .tertiary-navigation:has(> .navitem:only-child > .urlselect) {
+body:not(.pagelayout-login) #region-main > .tertiary-navigation#{salek-has(nav-urlselect, 0, 3, 0)} {
 
     // (Chrome and Edge 135+ fit the list to the chosen report, section 12; older browsers make it
     // as wide as the longest report name.)
@@ -802,7 +812,7 @@ body:not(.pagelayout-login) #region-main > .tertiary-navigation:has(> .navitem:o
      without the dark frame they showed when clicked.
    - In the second row "Reset table preferences" at the start, the tools at the end, "Actions"
      as the site's secondary buttons. */
-$salek-toolbar: '.tertiary-navigation:has(> [class~="d-flex"] > .navitem > H2)';
+$salek-toolbar: '.tertiary-navigation' + salek-has(nav-title, 0, 2, 1);
 
 #region-main {
     div[role="main"] > #{$salek-toolbar} {
@@ -831,7 +841,7 @@ $salek-toolbar: '.tertiary-navigation:has(> [class~="d-flex"] > .navitem > H2)';
         }
 
         // The main button ("Grade") at the end.
-        > [class~="d-flex"] > .navitem:last-child:has(> [class~="btn"]) {
+        > [class~="d-flex"] > .navitem:last-child:has(> :not(:not(.btn))) {
             margin-inline-start: auto !important; /* stylelint-disable-line declaration-no-important */
         }
     }
@@ -906,8 +916,11 @@ $salek-toolbar: '.tertiary-navigation:has(> [class~="d-flex"] > .navitem > H2)';
         + [class~="box"]:has(> .resettable) {
             position: relative;
             padding-top: 16px !important; /* stylelint-disable-line declaration-no-important */ // (Over .py-3.)
+        }
 
-
+        // (In it: a box with a .resettable child is the one above. The weight keeper stands for
+        // its :has(> .resettable).)
+        + [class~="box"]#{$salek-w-class} {
             > .resettable {
                 position: absolute;
                 bottom: 100%;
@@ -973,11 +986,11 @@ $salek-toolbar: '.tertiary-navigation:has(> [class~="d-flex"] > .navitem > H2)';
 // small and without the line; as every page's title: the title's size, the line across the sheet
 // under it, as far under the sheet's top (the form pulled up 24px, as the forms whose first
 // section meets the line).
-#{$salek-sheet-page} #region-main div[role="main"] > #maincontent + form.mform:has(> fieldset:first-of-type:not(.collapsible):only-of-type > [class~="d-flex"] > .ftoggler) {
+#{$salek-sheet-page} #region-main div[role="main"] > #maincontent + form.mform:has(> fieldset:first-of-type:not(.collapsible):only-of-type > .d-flex > .ftoggler) {
     margin-top: 0 !important; /* stylelint-disable-line declaration-no-important */
 }
 
-#{$salek-sheet-page} #region-main div[role="main"] > #maincontent + form.mform > fieldset:first-of-type:not(.collapsible):only-of-type > [class~="d-flex"]:has(> .ftoggler) {
+#{$salek-sheet-page} #region-main div[role="main"] > #maincontent + form.mform > fieldset:first-of-type:not(.collapsible):only-of-type > [class~="d-flex"]#{salek-has(ftoggler, 0, 1, 0)} {
     @include salek-title-line;
     min-height: 44px;
     margin-top: 0;
@@ -989,7 +1002,7 @@ $salek-toolbar: '.tertiary-navigation:has(> [class~="d-flex"] > .navitem > H2)';
     }
 }
 
-#{$salek-sheet-page} #region-main div[role="main"] > #maincontent + form.mform > fieldset:first-of-type:not(.collapsible):only-of-type > [class~="d-flex"]:has(> .ftoggler) + .fcontainer {
+#{$salek-sheet-page} #region-main div[role="main"] > #maincontent + form.mform > fieldset:first-of-type:not(.collapsible):only-of-type > [class~="d-flex"]#{salek-has(ftoggler, 0, 1, 0)} + .fcontainer {
     margin-top: 0;
     padding-top: 0 !important; /* stylelint-disable-line declaration-no-important */
 }

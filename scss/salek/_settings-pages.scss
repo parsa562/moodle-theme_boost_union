@@ -154,7 +154,10 @@ body#page-admin-tool-dataprivacy-pluginregistry #region-main .dataprivacy-main {
         display: flex;
         justify-content: flex-end;
         margin: 24px 0 12px;
+    }
 
+    // (Its link: a link inside it is what it has. The weight keeper stands for its :has().)
+    > .clearfix#{$salek-w-class} {
         .tool_dataprivacy-expand-all {
             display: inline-flex;
             align-items: center;

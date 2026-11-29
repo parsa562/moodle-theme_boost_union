@@ -38,7 +38,7 @@
 }
 
 // The person's report pages: Moodle's page header with the picture, in the content.
-#region-main .page-context-header:has(> .page-header-image :is(.userinitials, .userpicture)) {
+#region-main .page-context-header#{salek-has(user-picture, 0, 2, 0)} {
     flex-wrap: nowrap !important; /* stylelint-disable-line declaration-no-important */
     align-items: center;
     gap: 16px;
@@ -205,7 +205,7 @@
 // their grades: course/user.php, their statistics), as the other pages: the page's title first, "Back" at the end of
 // its line, the sheet's line under them; then the person and the report. (Moodle: "Back", the
 // person, then a big title.)
-body:is(#page-report-outline-user, #page-report-log-user, #page-notes-index, #page-mod-forum-user, #page-blog-index, #page-course-user, #page-report-stats-user) #region-main div[role="main"]:has(> .page-context-header) {
+body:is(#page-report-outline-user, #page-report-log-user, #page-notes-index, #page-mod-forum-user, #page-blog-index, #page-course-user, #page-report-stats-user) #region-main div[role="main"]#{salek-has(context-header, 0, 1, 0)} {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
 
@@ -222,7 +222,7 @@ body:is(#page-report-outline-user, #page-report-log-user, #page-notes-index, #pa
         @include salek-page-title-text;
     }
 
-    > .mb-3:has(> form > [class~="btn"]) {
+    > [class~="mb-3"]#{salek-has(form-button, 0, 1, 1)} {
         z-index: 1;
         grid-row: 1;
         grid-column: 2;
@@ -235,7 +235,7 @@ body:is(#page-report-outline-user, #page-report-log-user, #page-notes-index, #pa
     }
 
     // (Room for "Back" at the title's end: a long title ran under it.)
-    &:has(> .mb-3 > form > [class~="btn"]) > h2:not(.page-context-header *) {
+    &#{salek-has(back-form, 0, 2, 1)} > h2:not(.page-context-header *) {
         padding-inline-end: calc(#{$salek-space-inset} + 104px);
 
         @include media-breakpoint-down(md) {
@@ -246,7 +246,7 @@ body:is(#page-report-outline-user, #page-report-log-user, #page-notes-index, #pa
     // Without a title of its own (a person's forum posts or discussions), on wider screens: the
     // person's row is the title row, "Back" at its end, the sheet's line under both. (On phones
     // "Back" stays above the person, at the end.)
-    &:not(:has(> H2)) { // (H2 in capitals: the compiler rewrites h2 inside :has() into a broken copy.)
+    &#{salek-has-not(h2, 0, 0, 1)} {
         @include media-breakpoint-up(md) {
             > .page-context-header {
                 grid-row: 1;
@@ -256,7 +256,7 @@ body:is(#page-report-outline-user, #page-report-log-user, #page-notes-index, #pa
                 border-bottom: 1px solid $salek-line;
             }
 
-            > .mb-3:has(> form > [class~="btn"]) {
+            > [class~="mb-3"]#{salek-has(form-button, 0, 1, 1)} {
                 display: flex;
                 align-self: stretch;
                 align-items: center;
@@ -323,7 +323,7 @@ body#page-report-log-user #region-main div[role="main"] > .singleselect {
 // Competency breakdown: the person first, on the line of its own; the student and activity pickers
 // (Moodle's bordered box floating at the end, next to the buttons) on a line under it, without the
 // frame.
-body#page-report-competency-index #region-main .clearfix:has(> .float-end .user-competency-course-navigation) {
+body#page-report-competency-index #region-main .clearfix#{salek-has(competency-nav, 0, 2, 0)} {
     display: flex;
     flex-direction: column;
 
@@ -353,7 +353,7 @@ body#page-report-competency-index #region-main .clearfix:has(> .float-end .user-
 /* The page's only message under the person (a person's posts or discussions in the forums: "You
    have not made any posts"): it says the list is empty, not that something failed; as the site's
    other empty lists (Moodle: a red error box with a close button). */
-body:not(.pagelayout-login) #page #region-main div[role="main"] > .page-context-header:has(> .page-header-image) + .alert:last-child {
+body:not(.pagelayout-login) #page #region-main div[role="main"] > .page-context-header#{salek-has(header-image, 0, 1, 0)} + .alert:last-child {
     display: block;
     margin: 8px 0 0;
     padding: 0;

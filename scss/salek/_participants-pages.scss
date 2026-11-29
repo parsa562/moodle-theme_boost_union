@@ -87,7 +87,7 @@ body.salek-participants-page #region-main div[role="main"] {
     }
 
     // Row actions (groupings: edit, delete, show groups).
-    table.generaltable td.lastcol > a:has(> .icon) {
+    table.generaltable td.lastcol > a#{salek-has(icon-child, 0, 1, 0)} {
         @include salek-row-action;
     }
 
@@ -146,7 +146,7 @@ body.salek-participants-page #region-main div[role="main"] {
         }
 
         // Moodle's "Show members" button is only for browsers without JavaScript.
-        > [class~="mb-3"]:not(:has(> :not([style*="display: none"], [class~="d-none"]))),
+        > [class~="mb-3"]:not(:has(> :not([style*="display: none"], .d-none))),
         > [class~="mb-3"]:has(> #updatemembers) {
             display: none;
         }
@@ -227,7 +227,7 @@ body.salek-participants-page #region-main div[role="main"] {
 
 // Preserve the primary appearance of Moodle's secondary "Create grouping" action.
 // Positioning and spacing belong to the shared detached-header layout.
-body#page-group-groupings #region-main div[role="main"]:has(> #action_bar):has(> .buttons) {
+body#page-group-groupings #region-main div[role="main"]#{salek-has(action-bar, 1, 0, 0)}#{salek-has(buttons, 0, 1, 0)} {
     > .buttons {
         [class~="btn"] {
             @include salek-page-action;

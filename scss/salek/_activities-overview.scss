@@ -48,7 +48,7 @@ body#page-course-overview #page.drawers #region-main {
         }
 
         // Open: the title row in the course page's level 1 colour.
-        &:has(> .d-flex [aria-expanded="true"]) > .d-flex {
+        &#{salek-has(expanded-row, 0, 2, 0)} > .d-flex {
             background-color: $salek-level1-title-bg;
         }
 

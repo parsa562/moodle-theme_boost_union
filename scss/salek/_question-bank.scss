@@ -83,7 +83,8 @@ body.path-question #region-main {
                 }
             }
 
-            .sorters.dropdown:has(.dropdown-menu .icon) .sorters-toggle {
+            // (The menu comes after the toggle: the condition on the toggle itself is cheap.)
+            .sorters.dropdown .sorters-toggle:has(~ .dropdown-menu .icon) {
                 color: var(--bs-primary);
             }
 
@@ -270,16 +271,18 @@ body.path-question #region-main {
 /* 16. Question bank page layout (with the Salek core change in core_question\local\bank\view,
        which adds .qbank-hero, .qbank-card-header and .qbank-card-footer): no content sheet,
        but three cards on the grey page — a hero (tertiary navigation, heading, category and
-       the main actions), the filters, and the question table with its header and footer. */
+       the main actions), the filters, and the question table with its header and footer.
+       .salek-has-qbank-hero: #region-main holds the hero (templates/salek_structure.mustache;
+       it was #region-main:has(.qbank-hero), same weight, which made the page restyle slowly). */
 
 // The filters card on the question bank and on the participants page (section 18).
-body#page-question-edit #page.drawers #region-main:has(.qbank-hero),
+body#page-question-edit #page.drawers #region-main.salek-has-qbank-hero,
 body#page-course-view-participants #page.drawers #region-main {
     @include salek-filter-card;
 }
 
 // #page.drawers: as heavy as the content-sheet rule in section 1, which this one undoes.
-body#page-question-edit #page.drawers #region-main:has(.qbank-hero) {
+body#page-question-edit #page.drawers #region-main.salek-has-qbank-hero {
     --salek-qb-pad: 32px;
     padding: 0 !important; /* stylelint-disable-line declaration-no-important */
     border-radius: 0 !important; /* stylelint-disable-line declaration-no-important */
@@ -765,15 +768,18 @@ body#page-question-edit #page.drawers #region-main:has(.qbank-hero) {
         font-weight: 500;
     }
 
+    // data-salek-rows: the number of rows, kept up to date by templates/salek_structure.mustache
+    // (was :has([data-filterregion="filters"] > [data-filterregion="filter"]:nth-child(N):last-child),
+    // which weighed 4 classes: three weight keepers make up the difference).
     $salek-fa-digits: "۱" "۲" "۳" "۴" "۵" "۶" "۷" "۸" "۹";
     @for $i from 1 through 9 {
-        $rows: '[data-filterregion="filters"] > [data-filterregion="filter"]:nth-child(#{$i}):last-child';
+        $rows: '[data-salek-rows="#{$i}"]#{$salek-w-class}#{$salek-w-class}#{$salek-w-class}';
 
-        .filter-group:has(#{$rows}) .filter-group-count::before {
+        .filter-group#{$rows} .filter-group-count::before {
             content: if($i == 1, "1 condition", "#{$i} conditions");
         }
 
-        .filter-group:lang(fa):has(#{$rows}) .filter-group-count::before {
+        .filter-group:lang(fa)#{$rows} .filter-group-count::before {
             content: "#{nth($salek-fa-digits, $i)} شرط";
         }
     }
@@ -923,7 +929,7 @@ body.cm-type-qbank {
 // Moodle 5.3 replaces the question bank's view selector (a <select>, styled as the pill above) with
 // the page selector of the other pages (.tertiary-navigation-selector, a large title there). Keep
 // the pill with the yellow dot here.
-body#page-question-edit #page.drawers #region-main:has(.qbank-hero) .tertiary-navigation .tertiary-navigation-selector .dropdown-toggle {
+body#page-question-edit #page.drawers #region-main.salek-has-qbank-hero .tertiary-navigation .tertiary-navigation-selector .dropdown-toggle {
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -982,9 +988,12 @@ body#page-question-edit #page.drawers #region-main:has(.qbank-hero) .tertiary-na
     border: 0 !important;
     background: transparent !important;
     box-shadow: none !important;
+}
 
-    .sticky-footer-content-wrapper,
-    .sticky-footer-content {
+// (The actions are inside these two: the condition on them, not on the footer, is cheap.)
+#region-main #sticky-footer {
+    .sticky-footer-content-wrapper:has(#bulkactionsui-container),
+    .sticky-footer-content:has(#bulkactionsui-container) {
         min-height: 0 !important;
         padding: 0 !important;
         justify-content: flex-start !important;
@@ -994,12 +1003,13 @@ body#page-question-edit #page.drawers #region-main:has(.qbank-hero) .tertiary-na
 
 #page.hasstickyfooter:has(#sticky-footer #bulkactionsui-container) {
     margin-bottom: 0 !important; /* stylelint-disable-line declaration-no-important */
+}
 
-    // The help button (?) at the window's bottom corner stays down there too (Moodle lifts it
-    // above the bar while there is one).
-    .btn-footer-popover {
-        bottom: 2rem;
-    }
+// The help button (?) at the window's bottom corner stays down there too (Moodle lifts it above
+// the bar while there is one). .salek-has-bulkactions: the page holds the actions
+// (templates/salek_structure.mustache); the old condition's two ids kept by the weight keepers.
+#page.hasstickyfooter:where(.salek-has-bulkactions)#{$salek-w-id}#{$salek-w-id} .btn-footer-popover {
+    bottom: 2rem;
 }
 
 // The actions themselves: soft buttons with the icon beside the text (5.3: icon above), after a
@@ -1062,7 +1072,7 @@ body#page-question-bank-managecategories-category #region-main div[role="main"] 
         grid-column: 1 / -1;
     }
 
-    > div:has(H2) {
+    > div#{salek-has(h2-inside, 0, 0, 1)} {
         grid-row: 2;
         grid-column: 2;
 
@@ -1077,12 +1087,16 @@ body#page-question-bank-managecategories-category #region-main div[role="main"] 
         }
     }
 
-    > [class~="d-flex"]:has(> div > [class~="btn-primary"]) {
+    > [class~="d-flex"]:has(> div > .btn-primary) {
         grid-row: 2;
         grid-column: 1;
         align-items: center;
         gap: 16px;
+    }
 
+    // Inside that row: .salek-has-primary-action says the same (templates/salek_structure.mustache;
+    // the old condition's weight: a class and a type).
+    > [class~="d-flex"].salek-has-primary-action#{$salek-w-type} {
         > [class~="col-6"] {
             width: auto;
             margin: 0 !important; /* stylelint-disable-line declaration-no-important */

@@ -31,6 +31,12 @@
     if (document.currentScript) {
         document.currentScript.remove();
     }
+    // The structure classes first (theme_boost_union/salek_structure, at the top of the body): they
+    // set the size of parts measured here (the lists of people to add, a grid on phones, not a
+    // table wider than the page). It runs before each frame drawn; this script can come between.
+    if (window.salekStructureCheck) {
+        window.salekStructureCheck();
+    }
     var body = document.body;
     var main = document.getElementById('region-main');
     if (!main || body.classList.contains('cm-type-qbank') || body.classList.contains('path-grade-report-grader')) {

@@ -445,7 +445,7 @@ a:not([class]),
      * Moodle's end/right drawer.
      * Drawer side = drawer width + 1rem page padding + .5rem inner padding.
      */
-    #page-wrapper:has(#page.drawers.show-drawer-right) {
+    #page-wrapper#{salek-has(drawer-right, 1, 2, 0)} {
         .navbar.fixed-top:not(.boost-union-menubar) {
             inset-inline-end: calc(#{$drawer-right-width} + #{$spacer * 1.5}) !important; /* stylelint-disable-line declaration-no-important */
         }
@@ -456,7 +456,7 @@ a:not([class]),
     }
 
     /* Moodle's start/left drawer. */
-    #page-wrapper:has(#page.drawers.show-drawer-left) {
+    #page-wrapper#{salek-has(drawer-left, 1, 2, 0)} {
         .navbar.fixed-top:not(.boost-union-menubar) {
             inset-inline-start: calc(#{$drawer-left-width} + #{$spacer * 1.5}) !important; /* stylelint-disable-line declaration-no-important */
         }

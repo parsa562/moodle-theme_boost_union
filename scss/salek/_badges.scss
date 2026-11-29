@@ -120,7 +120,11 @@ body#page-badges-mybadges #region-main div[role="main"] {
 body#page-badges-mybackpack #region-main > div[role="main"]:last-child > form.mform:last-of-type:has(> #fitem_id_submitbutton) {
     position: relative;
     margin-bottom: -24px;
+}
 
+// (Its button row: a form with that child is the one above. The weight keeper stands for its
+// :has(> #fitem_id_submitbutton).)
+body#page-badges-mybackpack #region-main > div[role="main"]:last-child > form.mform:last-of-type#{$salek-w-id} {
     > #fitem_id_submitbutton {
         @include salek-sheet-bleed;
         padding-inline: calc(var(--salek-sheet-pad) - 12px);

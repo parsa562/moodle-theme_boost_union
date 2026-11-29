@@ -14,7 +14,7 @@ $salek-ac-nav-bg: #f7f8fa;
     outline: 0;
 }
 
-.modal-content:has([data-region="chooser-container"]) {
+.modal-content#{salek-has(chooser, 0, 1, 0)} {
     overflow: clip;
     border: 0;
     border-radius: 24px !important; /* stylelint-disable-line declaration-no-important */
