@@ -279,8 +279,9 @@ $salek-msg-pad: 16px;
     }
 
     // A conversation (also a contact, a search result) in a list.
+    // (8px all round: a row's background under the mouse touched the line above the list.)
     [data-region$="body-container"] .list-group {
-        padding: 0 8px 8px;
+        padding: 8px;
         gap: 2px;
     }
 
@@ -692,10 +693,19 @@ $salek-msg-pad: 16px;
 #page-message-index #region-main div[role="main"] .message-app.main {
     height: min(720px, calc(100vh - 180px));
     min-height: 480px;
+
+    // Desktop: under the top bar as far as the other pages' first box (_spacing.scss), and the
+    // window's height less what is above and below it (148px and 88px), so the page itself
+    // does not scroll (it scrolled 32px in a window lower than 900px).
+    @include media-breakpoint-up(md) {
+        height: min(720px, calc(100vh - 236px));
+    }
+
     overflow: clip;
-    border: 1px solid $salek-msg-line !important; /* stylelint-disable-line declaration-no-important */
-    border-radius: 20px;
-    box-shadow: none;
+    // The site's boxes (the Dashboard's): no frame, the short faint shadow all round.
+    border: 0 !important; /* stylelint-disable-line declaration-no-important */
+    border-radius: $salek-card-radius;
+    box-shadow: $salek-card-shadow;
 
     > .container-fluid {
         height: 100%;

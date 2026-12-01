@@ -13,7 +13,9 @@
  *
  * Moodle's letter links are moved, not copied, so they keep working as before. On the
  * participants page the button goes into the list's header row (the number of participants);
- * elsewhere a row is added above the letters. The stylesheet keeps the letters hidden until this
+ * elsewhere a row is added above the letters. Lists that Moodle redraws in place (the
+ * participants page after a filter, a letter, a sort or a page) get the button again, the
+ * letters still open if they were. The stylesheet keeps the letters hidden until this
  * has run (at most 3 seconds), so they do not show for a moment on every page load.
  *
  * @module     theme_boost_union/initialsfilter
@@ -24,6 +26,13 @@ define([], function() {
     "use strict";
 
     let count = 0;
+
+    // The lists (tables) whose letters are open: still open when Moodle redraws the table.
+    const openLists = new Set();
+
+    // The participants' count rows the theme's button is kept in (Moodle rewrites the row's text
+    // after redrawing the list, which took the button and the chips away).
+    const keepers = new WeakMap();
 
     /**
      * An element with a class and, optionally, text.
@@ -81,13 +90,18 @@ define([], function() {
         bars[0].before(panel);
         bars.forEach((bar) => panel.appendChild(bar));
 
-        // The header row: the participants' count row, or a new row above the letters.
+        // The header row: the participants' count row, or a new row above the letters. (Without
+        // what the theme put there for the list before Moodle redrew it.)
         let head = panel.closest('form, .userlist')?.querySelector('[data-region="participant-count"]');
+        const moodleHead = !!head;
         if (!head) {
             head = make('div', 'salek-ib-head');
             panel.before(head);
         }
         head.classList.add('salek-ib-head');
+        head.querySelectorAll(':scope > .salek-ib-chip, :scope > .salek-ib-spacer, :scope > .salek-ib-toggle')
+            .forEach((old) => old.remove());
+        const list = panel.closest('[data-table-uniqueid]')?.dataset.tableUniqueid || '';
 
         // Chips for the chosen letters.
         let chosen = 0;
@@ -104,6 +118,13 @@ define([], function() {
             const remove = make('a', 'salek-ib-chip-remove', '×');
             remove.href = all.href;
             remove.setAttribute('aria-label', strings.remove + ': ' + label);
+            // In a list Moodle redraws in place, its own "All" (no new page).
+            if (all.matches('[data-initial]') && all.closest('[data-region="core_table/dynamic"]')) {
+                remove.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    all.click();
+                });
+            }
             chip.appendChild(remove);
             head.appendChild(chip);
         });
@@ -124,12 +145,57 @@ define([], function() {
         const chevron = icon('m6 9 6 6 6-6', 13);
         chevron.classList.add('salek-ib-chevron');
         toggle.appendChild(chevron);
-        toggle.addEventListener('click', function() {
-            const open = panel.hidden;
+        const show = function(open) {
             panel.hidden = !open;
             toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+            if (list) {
+                openLists[open ? 'add' : 'delete'](list);
+            }
+        };
+        toggle.addEventListener('click', function() {
+            show(panel.hidden);
         });
+        if (list && openLists.has(list)) {
+            show(true);
+        }
         head.appendChild(toggle);
+
+        // Moodle's count row: the theme's parts back after Moodle rewrites its text.
+        if (moodleHead) {
+            const ours = Array.prototype.filter.call(head.children, (child) =>
+                child.matches('.salek-ib-chip, .salek-ib-spacer, .salek-ib-toggle'));
+            keepers.get(head)?.disconnect();
+            const keeper = new MutationObserver(function() {
+                if (!panel.isConnected) {
+                    keeper.disconnect();
+                } else if (ours.some((part) => part.parentElement !== head)) {
+                    head.append(...ours);
+                }
+            });
+            keeper.observe(head, {childList: true});
+            keepers.set(head, keeper);
+        }
+    };
+
+    /**
+     * Arrange the letter rows inside an element that are not arranged yet.
+     *
+     * @param {HTMLElement} root
+     * @param {Object} strings
+     */
+    const arrangeIn = function(root, strings) {
+        const lists = new Map();
+        root.querySelectorAll('.initialbar').forEach((bar) => {
+            // (Not the letters inside a menu, such as "Filter by name" in the report toolbars:
+            // the menu already hides them behind its button. Nor those already arranged.)
+            if (bar.closest('.dropdown-menu, .salek-ib-panel')) {
+                return;
+            }
+            const list = lists.get(bar.parentElement) || [];
+            list.push(bar);
+            lists.set(bar.parentElement, list);
+        });
+        lists.forEach((bars) => arrange(bars, strings));
     };
 
     return {
@@ -139,19 +205,18 @@ define([], function() {
          * @param {Object} strings The words filter (button) and remove (chip button label).
          */
         init: function(strings) {
-            const lists = new Map();
-            document.querySelectorAll('#region-main .initialbar').forEach((bar) => {
-                // (Not the letters inside a menu, such as "Filter by name" in the report
-                // toolbars: the menu already hides them behind its button.)
-                if (bar.closest('.dropdown-menu')) {
-                    return;
-                }
-                const list = lists.get(bar.parentElement) || [];
-                list.push(bar);
-                lists.set(bar.parentElement, list);
-            });
-            lists.forEach((bars) => arrange(bars, strings));
+            const main = document.getElementById('region-main');
+            if (main) {
+                arrangeIn(main, strings);
+            }
             document.body.classList.add('salek-ib-ready');
+
+            // A list Moodle has redrawn in place.
+            document.addEventListener('core_table/dynamic:tableContentRefreshed', function(e) {
+                if (e.target instanceof HTMLElement && e.target.closest('#region-main')) {
+                    arrangeIn(e.target, strings);
+                }
+            });
         }
     };
 });

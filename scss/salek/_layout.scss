@@ -764,62 +764,30 @@ html[dir="rtl"] #theme_boost-drawers-blocks.show {
             box-shadow: $salek-card-shadow;
         }
 
-        // (A line over each group after the first, so a group left out leaves no line.)
-        .footer-section {
-            padding: 10px 20px !important; /* stylelint-disable-line declaration-no-important */
-            border-bottom: 0 !important; /* stylelint-disable-line declaration-no-important */
+        @include salek-footer-links;
 
-            & ~ .footer-section {
-                border-top: 1px solid $salek-line;
-            }
-
-            &:not(:has(> :not(script))) {
-                display: none;
-            }
-
-            > div {
-                padding: 0;
-            }
-        }
-
-        .tool_usertours-resettourcontainer:empty {
+        // (Groups with nothing to show: hidden.)
+        .footer-section:not(:has(> :not(script))) {
             display: none;
         }
+    }
+}
 
-        .footer-support-link a,
-        .tool_dataprivacy a,
-        .tool_usertours-resettourcontainer a {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            min-height: 40px;
-            color: $salek-ink;
-            font-size: .875rem;
-            font-weight: 500;
-            text-decoration: none;
+// Desktop: the "?" button's panel: the site menus' panel (a hairline, rounded, the soft shadow),
+// the footer's links as on phones (Moodle: a plain popover, underlined links, grey lines and an
+// empty group for the site's extra script at its end).
+.popover.footer {
+    --bs-popover-max-width: 300px;
+    --bs-popover-bg: #{$salek-surface};
+    --bs-popover-border-color: #{$salek-line};
+    --bs-popover-border-radius: 14px;
+    --bs-popover-inner-border-radius: 13px;
+    --bs-popover-body-padding-x: 0;
+    --bs-popover-body-padding-y: 4px;
+    box-shadow: $salek-menu-shadow;
 
-            .icon {
-                width: 16px;
-                margin: 0;
-                color: var(--bs-primary);
-                font-size: 15px;
-            }
-
-            // (The "opens in a new window" arrow: small and quiet, after the text.)
-            .icon.ms-1 {
-                margin-inline-start: -4px !important; /* stylelint-disable-line declaration-no-important */
-                color: $salek-text-muted;
-                font-size: 11px;
-            }
-        }
-
-        // "Powered by Moodle", the version.
-        .footer-section:has(> div > a[href="https://moodle.com"]:only-child) {
-            padding-block: 14px !important; /* stylelint-disable-line declaration-no-important */
-            color: $salek-text-muted;
-            font-size: .75rem;
-            line-height: 1.7;
-        }
+    .popover-body {
+        @include salek-footer-links;
     }
 }
 

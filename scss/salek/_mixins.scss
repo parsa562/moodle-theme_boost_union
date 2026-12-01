@@ -129,6 +129,77 @@ $salek-w-type: ':not(salek-weight)';
 }
 
 // From the controls part.
+// The footer's links (the "?" button's panel on desktop, the card under the content on phones):
+// its links as rows (icon in the brand colour, the text in the ink colour), a hairline between the
+// groups, "Powered by Moodle" small and quiet. The site's extra footer HTML (a script here) has no
+// box of its own (it was an empty group with its lines); anything it shows is in the panel.
+@mixin salek-footer-links {
+    // (Attribute form: Boost Union @extends .footer-section to the user tour's reset link, see 4;
+    // that link is named here itself.)
+    [class~="footer-section"],
+    .tool_usertours-resettourcontainer .usertour {
+        padding: 10px 20px !important; /* stylelint-disable-line declaration-no-important */
+        border-bottom: 0 !important; /* stylelint-disable-line declaration-no-important */
+
+        > div {
+            padding: 0;
+        }
+    }
+
+    // (A line over each group after the first, so a group left out leaves no line.)
+    [class~="footer-section"] ~ [class~="footer-section"] {
+        border-top: 1px solid $salek-line;
+    }
+
+    [class~="footer-section"].salek-footer-extra {
+        display: contents;
+    }
+
+    .tool_usertours-resettourcontainer:empty {
+        display: none;
+    }
+
+    .footer-support-link a,
+    .tool_dataprivacy a,
+    .tool_usertours-resettourcontainer a {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 40px;
+        color: $salek-ink;
+        font-size: .875rem;
+        font-weight: 500;
+        text-decoration: none;
+
+        .icon {
+            width: 16px;
+            margin: 0;
+            color: var(--bs-primary);
+            font-size: 15px;
+        }
+
+        // (The "opens in a new window" arrow: small and quiet, after the text.)
+        .icon.ms-1 {
+            margin-inline-start: -4px !important; /* stylelint-disable-line declaration-no-important */
+            color: $salek-text-muted;
+            font-size: 11px;
+        }
+    }
+
+    // "Powered by Moodle", the version ("Moodle" a plain link in the brand colour).
+    [class~="footer-section"].salek-footer-powered {
+        padding-block: 14px !important; /* stylelint-disable-line declaration-no-important */
+        color: $salek-text-muted;
+        font-size: .75rem;
+        line-height: 1.7;
+
+        a {
+            color: var(--bs-primary);
+            text-decoration: none;
+        }
+    }
+}
+
 @mixin salek-dropdown-menu {
     .dropdown-menu {
         padding: 6px;
@@ -351,8 +422,10 @@ $salek-w-type: ':not(salek-weight)';
         padding: 0 !important; /* stylelint-disable-line declaration-no-important */
     }
 
+    // (inline-flex: the line break after the label in Moodle's template is not a space before the
+    // colon, "Select visible groups : All participants".)
     [class~="small"] {
-        display: inline !important; /* stylelint-disable-line declaration-no-important */ // (Over .d-block.)
+        display: inline-flex !important; /* stylelint-disable-line declaration-no-important */ // (Over .d-block.)
         color: $salek-text-muted;
         font-size: inherit;
 
@@ -364,6 +437,44 @@ $salek-w-type: ':not(salek-weight)';
 
     [class~="fw-bold"] {
         font-weight: 600 !important; /* stylelint-disable-line declaration-no-important */
+    }
+}
+
+// Letters to filter a list by name (the theme's letter panel, Moodle's "Filter by name" menu):
+// plain letters without a frame, a light background under the pointer, the chosen one filled
+// in the brand colour.
+@mixin salek-initial-letters($hover-bg: #fff) {
+    .initialbargroups {
+        justify-content: flex-start !important; /* stylelint-disable-line declaration-no-important */ // (Over .justify-content-center.)
+
+        .pagination {
+            flex-wrap: wrap;
+            gap: 2px;
+            margin: 0;
+        }
+
+        .page-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 30px;
+            height: 30px;
+            padding: 0 6px;
+            border: 0;
+            border-radius: 9px !important; /* stylelint-disable-line declaration-no-important */
+            background: transparent;
+            color: #334155;
+            font-size: .8125rem;
+
+            &:hover {
+                background-color: $hover-bg;
+            }
+        }
+
+        .page-item.active .page-link {
+            background-color: var(--bs-primary);
+            color: #fff;
+        }
     }
 }
 
@@ -548,11 +659,16 @@ $salek-w-type: ':not(salek-weight)';
                 box-shadow: 0 0 0 3px rgba(var(--bs-primary-rgb), .15);
             }
 
-            // A condition's kind ("Category") is fixed once chosen; it reads as its name, not as a
-            // disabled field.
+            // A condition's kind ("Category") is fixed once chosen, as the bank's "Match all": plain
+            // text, its name, not a field with an arrow that looks as if it opened (it did not).
             &:disabled {
-                background-color: $salek-surface;
+                padding-inline: 0;
+                background-color: transparent;
+                background-image: none;
+                box-shadow: none;
                 color: $salek-text-strong;
+                font-weight: 600;
+                cursor: default;
             }
         }
 
@@ -1149,6 +1265,11 @@ $salek-w-type: ':not(salek-weight)';
     font-size: 1.375rem;
     font-weight: 700;
     line-height: 1.4;
+
+    // (Phones: 20px, the titles a little smaller with the boxes.)
+    @include media-breakpoint-down(md) {
+        font-size: 1.25rem;
+    }
 }
 
 @mixin salek-section-title {

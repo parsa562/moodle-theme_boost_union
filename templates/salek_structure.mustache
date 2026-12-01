@@ -253,10 +253,10 @@
             [':has(.activity-altcontent h5)', 'label-h5']
         ]],
         ['.collapsable-section', [[':has(> .d-flex [aria-expanded="true"])', 'expanded-row']]],
-        ['#theme_boost-drawers-courseindex .courseindex-section-title', [
-            [':has(.courseindex-chevron[aria-expanded="true"])', 'open-chevron']
+        ['.que', [
+            [':has(.questionflag, .editquestion, .im-controls)', 'que-tools'],
+            [':has(> .content > .outcome:last-child)', 'outcome-last']
         ]],
-        ['.que', [[':has(.questionflag, .editquestion, .im-controls)', 'que-tools']]],
         ['.questionflag', [[':has(img.questionflagimage[src*="/i/flagged"])', 'flagged']]],
         ['#theme_boost-drawers-blocks', [[':has(#mod_quiz_navblock, .block_book_toc)', 'nav-block']]],
         ['table.salek-quiz-summary', [[':has(.salek-qs-grade, [class*="salek-qs-marks"])', 'qs-grade']]],
@@ -315,11 +315,6 @@
         ]],
         ['.collapsable-section', {subtree: true, attributes: true, attributeFilter: ['aria-expanded']}, [
             ['.collapsable-section', [[':has(> .d-flex [aria-expanded="true"])', 'expanded-row']]]
-        ]],
-        ['#theme_boost-drawers-courseindex', {subtree: true, attributes: true, attributeFilter: ['aria-expanded']}, [
-            ['#theme_boost-drawers-courseindex .courseindex-section-title', [
-                [':has(.courseindex-chevron[aria-expanded="true"])', 'open-chevron']
-            ]]
         ]],
         ['.questionflag', {subtree: true, attributes: true, attributeFilter: ['src']}, [
             ['.questionflag', [[':has(img.questionflagimage[src*="/i/flagged"])', 'flagged']]]

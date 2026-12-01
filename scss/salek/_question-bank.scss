@@ -275,6 +275,37 @@ body.path-question #region-main {
        .salek-has-qbank-hero: #region-main holds the hero (templates/salek_structure.mustache;
        it was #region-main:has(.qbank-hero), same weight, which made the page restyle slowly). */
 
+// While Moodle loads the questions again (a sort, another page, the filters): the page as it
+// was, the list faded and out of use, Moodle's loading icon in a white round chip in the middle
+// of the window, wherever the list was scrolled to (theme JS questionbankreload: Moodle emptied
+// the list, which took the top card's title and buttons, and the page jumped up).
+body#page-question-edit #questionscontainer.salek-qb-loading {
+    > :not(.qbank-hero):not(.loading-icon) {
+        opacity: .5;
+        transition: opacity .15s;
+    }
+
+    > .loading-icon {
+        position: fixed;
+        z-index: 1040;
+        top: 50%;
+        left: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 56px;
+        height: 56px;
+        margin: -28px 0 0 -28px;
+        border-radius: 50%;
+        background-color: #fff;
+        box-shadow: $salek-menu-shadow;
+
+        .icon {
+            margin: 0;
+        }
+    }
+}
+
 // The filters card on the question bank and on the participants page (section 18).
 body#page-question-edit #page.drawers #region-main.salek-has-qbank-hero,
 body#page-course-view-participants #page.drawers #region-main {
@@ -981,6 +1012,10 @@ body#page-question-edit #page.drawers #region-main.salek-has-qbank-hero .tertiar
 #region-main #sticky-footer:has(#bulkactionsui-container) {
     position: static !important;
     z-index: auto !important;
+    // (Not moved down by its height when Moodle hides the bar on phones, at the page's end: it fell
+    // on the footer.)
+    transform: none !important;
+    transition: none !important;
     width: auto !important;
     min-height: 0 !important;
     margin-top: 12px;

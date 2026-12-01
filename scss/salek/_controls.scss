@@ -88,6 +88,13 @@ html[dir="rtl"] body {
     font-family: "Salek Josefin Sans FA", "Josefin Sans", "SQ-066B-066C", "Markazi Text", sans-serif !important; /* stylelint-disable-line declaration-no-important */
 }
 
+// Popovers (help "?", the footer's panel) and tooltips: the page's font (Bootstrap gives them its
+// own font list, Moodle's Noto Sans).
+html[dir] .popover,
+html[dir] .tooltip {
+    font-family: inherit;
+}
+
 /* 5. Fields, selects, search boxes and filter dropdowns: filled soft grey shapes without a
       border, rounded; white with a blue ring while in use, a light red with a red edge when
       something is wrong, lighter when disabled. The arrow of a dropdown in a small white chip.

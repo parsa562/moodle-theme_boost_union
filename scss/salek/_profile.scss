@@ -155,6 +155,12 @@ body:not(.pagelayout-login) #page-header#{salek-has(header-userpicture, 0, 2, 0)
             color: #1859c9;
             font-size: 1.375rem;
             font-weight: 600;
+
+            @include media-breakpoint-down(md) {
+                width: 56px;
+                height: 56px;
+                font-size: 1.125rem;
+            }
         }
     }
 
@@ -168,6 +174,10 @@ body:not(.pagelayout-login) #page-header#{salek-has(header-userpicture, 0, 2, 0)
             color: $salek-text-strong;
             font-size: 1.375rem;
             font-weight: 700;
+
+            @include media-breakpoint-down(md) {
+                font-size: 1.25rem;
+            }
         }
     }
 
@@ -261,10 +271,21 @@ body.pagelayout-mypublic #region-main .userprofile > .page-context-header#{salek
         width: 72px;
         height: 72px;
         font-size: 1.375rem;
+
+        // (Phones: 56px, with the smaller name.)
+        @include media-breakpoint-down(md) {
+            width: 56px;
+            height: 56px;
+            font-size: 1.125rem;
+        }
     }
 
     .page-header-headings :is(h1, h2) {
         font-size: 1.375rem;
+
+        @include media-breakpoint-down(md) {
+            font-size: 1.25rem;
+        }
     }
 
     // ("Message" at the card's other end, as on the profile; on phones under the name.)

@@ -99,6 +99,36 @@ body.path-mod-quiz .que {
         }
     }
 
+    // Phones: the flag and the edit link as two quiet round icon buttons at the end of the first
+    // line (their words were a line of their own); their names stay for screen readers.
+    @include media-breakpoint-down(md) {
+        .info :is(.questionflag, .editquestion) a {
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            padding: 0;
+            border-radius: 50%;
+            color: $salek-text-muted;
+            font-size: 0;
+        }
+
+        // (The pencil, a solid icon, in the flag's light grey and a little smaller: as light
+        // as the flag beside it; both darker under the finger.)
+        .info .editquestion .icon {
+            width: 13px;
+            height: 13px;
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        .info :is(.questionflag, .editquestion) a:hover {
+            &::before,
+            .icon {
+                color: #475569;
+            }
+        }
+    }
+
     // The version ("v1 (latest)"): the site's label, its padding back (Moodle takes it off all of
     // the line's parts).
     .info > [class~="badge"] {
@@ -220,7 +250,7 @@ $salek-quiz-card-shadow: 0 0 0 1px rgb(15 23 42 / 7%), 0 0 24px rgb(15 23 42 / 9
     box-shadow: $salek-quiz-card-shadow;
 
     @include media-breakpoint-down(md) {
-        border-radius: 20px;
+        border-radius: $salek-card-radius;
     }
 }
 
@@ -252,16 +282,20 @@ body#page-mod-quiz-review {
         }
     }
 
-    // The title area: a tinted card with "Back" and the quiz's name (added by the theme's
-    // renderer, see classes/output/mod_quiz_renderer.php).
+    // The title area: a card with "Back" and the quiz's name (added by the theme's renderer, see
+    // classes/output/mod_quiz_renderer.php), the question preview's Amber band (its name dark
+    // brown).
     #region-main > div[role="main"] > .tertiary-navigation {
         @include salek-quiz-card;
-        margin: 0 0 20px !important; /* stylelint-disable-line declaration-no-important */
-        padding: 22px var(--salek-quiz-pad) 34px !important; /* stylelint-disable-line declaration-no-important */
-        background: $salek-card-gradient;
+        @include salek-amber-band;
+        // (As far from the tab bar above it as from the first question: 20px, with the tab bar's
+        // own 15px under it.)
+        margin: 5px 0 20px !important; /* stylelint-disable-line declaration-no-important */
+        // (As much space under the name's text as over the text of "Back": 32px; on phones 26px.)
+        padding: 22px var(--salek-quiz-pad) 28px !important; /* stylelint-disable-line declaration-no-important */
 
-        [dir="rtl"] & {
-            background: $salek-card-gradient-rtl;
+        @include media-breakpoint-down(md) {
+            padding-block: 16px 22px !important; /* stylelint-disable-line declaration-no-important */
         }
 
         > .row {
@@ -271,13 +305,14 @@ body#page-mod-quiz-review {
 
         .salek-quiz-title {
             margin: 14px 0 0;
-            color: $salek-text-strong;
+            color: #231300;
             font-size: 1.625rem;
-            font-weight: 700;
+            font-weight: 800;
             line-height: 1.3;
+            text-shadow: 0 1px 0 rgb(255 255 255 / 35%);
 
             @include media-breakpoint-down(md) {
-                font-size: 1.375rem;
+                font-size: 1.25rem;
             }
         }
 
@@ -1072,7 +1107,7 @@ body#page-mod-quiz-review table.salek-quiz-summary {
     border-radius: 28px !important; /* stylelint-disable-line declaration-no-important */ // (Over the tables' 16px.)
 
     @include media-breakpoint-down(md) {
-        border-radius: 20px !important; /* stylelint-disable-line declaration-no-important */
+        border-radius: $salek-card-radius !important; /* stylelint-disable-line declaration-no-important */
     }
 
     box-shadow: $salek-quiz-card-shadow !important; /* stylelint-disable-line declaration-no-important */
@@ -1395,4 +1430,29 @@ body.path-mod-quiz #mod_quiz_navblock {
     ol.scoredetails {
         list-style-type: persian;
     }
+}
+
+// The questions in the question preview's Amber design (its question part, _question-preview.scss):
+// the number's line white, the text on light grey, the feedback between dotted lines and its first
+// line in the colour of the answer's state. (The amber band is the preview's header only.)
+body.path-mod-quiz {
+    @include salek-amber-question(false);
+}
+
+// The feedback's lower line dotted as the one under its title (the part after it without its own
+// line above; the last part has the card's edge under it).
+body.path-mod-quiz .que .content {
+    > .outcome:not(:last-child) {
+        border-bottom: 2px dotted #e3c7bf !important; /* stylelint-disable-line declaration-no-important */
+    }
+
+    > .outcome + * {
+        border-top-width: 0 !important; /* stylelint-disable-line declaration-no-important */
+    }
+}
+
+// (Wider screens: when the feedback is the content's last part, the line of the bottom row with
+// "Edit question" under it dotted too. .salek-has-outcome-last: templates/salek_structure.mustache.)
+body.path-mod-quiz .que#{salek-has(outcome-last, 0, 3, 0)}::before {
+    border-top: 2px dotted #e3c7bf;
 }

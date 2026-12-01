@@ -794,6 +794,51 @@ body:not(.pagelayout-login) #region-main > .tertiary-navigation#{salek-has(nav-u
     [dir="rtl"] & .breadcrumb-item + .breadcrumb-item::before {
         transform: scaleX(-1);
     }
+
+    // Phones: on one line with no name cut short (Moodle cuts all the names there when the line
+    // is too short): swiped sideways when longer than the line, shown from its end, the current
+    // page (theme JS breadcrumbswipe, which marks the sides with more: faded out).
+    @include media-breakpoint-down(md) {
+        --salek-crumbs-fade-start: 0px;
+        --salek-crumbs-fade-end: 0px;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+
+        .breadcrumb-item {
+            flex-shrink: 0;
+            overflow: visible;
+
+            a,
+            span {
+                overflow: visible;
+                text-overflow: clip;
+            }
+        }
+
+        &.salek-crumbs-start {
+            --salek-crumbs-fade-start: 32px;
+        }
+
+        &.salek-crumbs-end {
+            --salek-crumbs-fade-end: 32px;
+        }
+
+        &.salek-crumbs-start,
+        &.salek-crumbs-end {
+            /*rtl:ignore*/
+            mask-image: linear-gradient(to right, transparent, #000 var(--salek-crumbs-fade-start), #000 calc(100% - var(--salek-crumbs-fade-end)), transparent);
+
+            [dir="rtl"] & {
+                /*rtl:ignore*/
+                mask-image: linear-gradient(to left, transparent, #000 var(--salek-crumbs-fade-start), #000 calc(100% - var(--salek-crumbs-fade-end)), transparent);
+            }
+        }
+    }
 }
 
 // Moodle 5.3 adds a row for header extras at the end of every page header; hide it while it is
@@ -838,6 +883,11 @@ $salek-toolbar: '.tertiary-navigation' + salek-has(nav-title, 0, 2, 1);
         H2 {
             margin: 0;
             margin-inline-end: 8px;
+
+            // (Phones: 20px as the other titles; Moodle's 1.4rem.)
+            @include media-breakpoint-down(md) {
+                font-size: 1.25rem;
+            }
         }
 
         // The main button ("Grade") at the end.
@@ -1005,4 +1055,12 @@ $salek-toolbar: '.tertiary-navigation' + salek-has(nav-title, 0, 2, 1);
 #{$salek-sheet-page} #region-main div[role="main"] > #maincontent + form.mform > fieldset:first-of-type:not(.collapsible):only-of-type > [class~="d-flex"]#{salek-has(ftoggler, 0, 1, 0)} + .fcontainer {
     margin-top: 0;
     padding-top: 0 !important; /* stylelint-disable-line declaration-no-important */
+}
+
+// Phones: the course's name in the course header 24px (Boost Union's large title is at least 2rem,
+// 33px, the biggest text on a phone screen).
+@include media-breakpoint-down(md) {
+    #bucourseheader .bucoursetitle .page-header-headings h1 {
+        font-size: 1.5rem !important; /* stylelint-disable-line declaration-no-important */
+    }
 }

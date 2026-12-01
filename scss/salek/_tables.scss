@@ -190,10 +190,12 @@
     line-height: 32px;
 }
 
-// The grade reports' grade item picker beside the title (single view by grade item): the toolbar's
-// filter menu, "Select a grade item: Assignment 1" on one line (Moodle: a bare menu of two lines,
-// the question small over the item).
-#region-main .tertiary-navigation .grade-search > .gradesearchwidget {
+// The grade reports' grade item picker beside the title (single view by grade item), and the group
+// selector of the reports' toolbars (quiz reports, grader report, assignment submissions): the
+// toolbar's filter menu, "Select a grade item: Assignment 1" on one line (Moodle: a bare menu of
+// two lines, the question small over the item).
+#region-main .tertiary-navigation .grade-search > .gradesearchwidget,
+#region-main .group-search > .groupsearchwidget {
     @include salek-filter-menu;
     max-width: 100%;
 
@@ -399,6 +401,43 @@ body:not(.pagelayout-login) #region-main .gradetreebox {
 
     + .qbank-sticky-scroll-zone {
         margin-bottom: 16px;
+    }
+}
+
+// A wide table's scroll line over Moodle's bar at the window's bottom ("Show 10" on the assignment's
+// submissions, the grader report) while that bar is shown, not on it (the line ran across its list):
+// the bar's height from Moodle's variable, which Moodle sets only while the bar is shown (on phones it
+// slides away as the page scrolls down). Not the question bank, whose bar the theme puts under the
+// list. (The id weight keepers: over the grader report's own rule, three ids.)
+#page.hasstickyfooter:not(.salek-has-bulkactions)#{$salek-w-id}#{$salek-w-id} #region-main .qbank-sticky-scroll-zone-bottom {
+    bottom: var(--sticky-footer-total-height, 0px);
+
+    @include media-breakpoint-down(md) {
+        :root#{salek-has(bottom-menu, 0, 2, 0)} & {
+            bottom: calc(60px + var(--sticky-footer-total-height, 0px));
+        }
+    }
+}
+
+// Phones: the drawers' round buttons (course index, blocks), at Moodle's place near the window's
+// bottom, higher only as much as they need to keep 8px above what is at the bottom: the phone's
+// menu (60px), Moodle's bar while it is shown and a wide table's scroll line (28px). They slide
+// there and back with Moodle's bar, as does the scroll line. (They were on the line.)
+@include media-breakpoint-down(md) {
+    :root#{salek-has(bottom-menu, 0, 2, 0)} #page.drawers:not(.salek-has-bulkactions) {
+        .drawer-toggles .drawer-left-toggle,
+        .drawer-toggles .drawer-right-toggle {
+            top: min(calc(99vh - (#{$navbar-height} * 2.5)), calc(100vh - 60px - var(--sticky-footer-total-height, 0px) - var(--salek-bottom-line, 0px) - 8px - 42px));
+            transition: top .2s ease, transform .2s ease, left .2s ease, right .2s ease;
+        }
+
+        #region-main .qbank-sticky-scroll-zone-bottom {
+            transition: bottom .2s ease;
+        }
+    }
+
+    :root#{salek-has(bottom-menu, 0, 2, 0)} body.salek-has-wide-table #page.drawers {
+        --salek-bottom-line: 28px;
     }
 }
 
@@ -703,43 +742,84 @@ body.jsenabled:not(.salek-ib-ready) #region-main {
             font-weight: 500;
         }
 
-        .initialbargroups {
-            justify-content: flex-start !important; /* stylelint-disable-line declaration-no-important */ // (Over .justify-content-center.)
-
-            .pagination {
-                flex-wrap: wrap;
-                gap: 2px;
-                margin: 0;
-            }
-
-            .page-link {
-                display: inline-flex;
-                align-items: center;
-                justify-content: center;
-                min-width: 30px;
-                height: 30px;
-                padding: 0 6px;
-                border: 0;
-                border-radius: 9px !important; /* stylelint-disable-line declaration-no-important */
-                background: transparent;
-                color: #334155;
-                font-size: .8125rem;
-
-                &:hover {
-                    background-color: #fff;
-                }
-            }
-
-            .page-item.active .page-link {
-                background-color: var(--bs-primary);
-                color: #fff;
-            }
-        }
+        @include salek-initial-letters;
     }
 
     // In the participants list card: the surface under the header row, at the card's inset.
     .table-dynamic > .salek-ib-panel {
         margin: 14px var(--salek-qb-pad, 16px);
+    }
+
+    // And Moodle's "Reset table preferences" and "Nothing to display" there: at the card's inset
+    // too (they touched its sides).
+    .table-dynamic > .resettable {
+        margin: 14px var(--salek-qb-pad, 16px) 8px;
+        font-size: .8125rem;
+    }
+
+    .table-dynamic > .alert {
+        margin: 0 var(--salek-qb-pad, 16px) var(--salek-qb-pad, 16px) !important; /* stylelint-disable-line declaration-no-important */
+    }
+}
+
+// Moodle's "Filter by name" menu (quiz reports, grader report, assignment submissions): the
+// button as the toolbars' filter menus, the letters as in the theme's letter panel, each row's
+// name small above its letters.
+#region-main .initials-selector > .initialswidget {
+    @include salek-filter-menu;
+}
+
+// The panels of these menus and of the other search menus (users, groups, grade items): no wider
+// than the window (Moodle: "Filter by name" 460px, past a phone's side).
+#region-main .comboboxsearch > .dropdown-menu {
+    max-width: calc(100vw - 16px);
+}
+
+#region-main .initialsdropdown {
+    .initialbar {
+        flex-direction: column;
+        flex-wrap: nowrap !important; /* stylelint-disable-line declaration-no-important */ // (Over .flex-wrap.)
+        align-items: flex-start;
+        gap: 6px;
+
+        + .initialbar {
+            margin-top: 16px;
+        }
+    }
+
+    .initialbarlabel {
+        margin: 0 !important; /* stylelint-disable-line declaration-no-important */ // (Over .me-2.)
+        color: #6b7a90;
+        font-size: .75rem;
+        font-weight: 500;
+    }
+
+    // "All" on its own line, the letters after it in full lines (Moodle's groups of the alphabet,
+    // 8 letters each in Persian, made four short lines).
+    .initialbargroups {
+        gap: 2px;
+        width: 100%;
+
+        > .pagination:first-child {
+            flex-basis: 100%;
+        }
+
+        > .pagination:not(:first-child) {
+            display: contents;
+        }
+    }
+
+    @include salek-initial-letters($salek-soft);
+
+    // (Moodle's letters are buttons with a margin of their own; the ring only for the keyboard:
+    // Moodle puts the focus on "All" when the menu opens.)
+    .page-link {
+        margin: 0 !important; /* stylelint-disable-line declaration-no-important */ // (Over .me-1.)
+        box-shadow: none;
+
+        &:focus-visible {
+            box-shadow: 0 0 0 3px rgba(var(--bs-primary-rgb), .25);
+        }
     }
 }
 

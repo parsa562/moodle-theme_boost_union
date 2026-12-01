@@ -26,6 +26,20 @@ body#page-course-management #region-main {
     // own, its title a plain heading; drawn the same.)
     #course-category-listings [class~="card"],
     #course-category-listings .course-listing {
+        // Phones: a menu in the card no wider than the card, its items on two lines if they need
+        // them (the card's corners hide what is past them: "Sort courses" was cut at its side).
+        @include media-breakpoint-down(sm) {
+            container-type: inline-size;
+
+            .dropdown-menu {
+                max-width: calc(100cqw - 16px);
+            }
+
+            .dropdown-item {
+                white-space: normal;
+            }
+        }
+
         overflow: hidden;
         border: 1px solid $salek-card-border !important; /* stylelint-disable-line declaration-no-important */ // (Over the site's borderless cards.)
         border-radius: 16px;
