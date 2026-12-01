@@ -48,6 +48,17 @@ body#page-grade-report-grader-index #page.drawers #region-main {
             background-color: $salek-surface;
             box-shadow: none;
         }
+
+        // (Moodle 5.3's name filter and group selector are comboboxes, not buttons: white too,
+        // without a frame.)
+        .initials-selector > .initialswidget,
+        .group-search > .groupsearchwidget {
+            background-color: $salek-surface;
+
+            &:hover {
+                background-color: #fff;
+            }
+        }
     }
 
     // The table's horizontal scrollbar (theme JS questionbankscroll): below the card, sticky at

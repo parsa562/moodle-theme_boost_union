@@ -351,8 +351,10 @@ $salek-w-type: ':not(salek-weight)';
         padding: 0 !important; /* stylelint-disable-line declaration-no-important */
     }
 
+    // (inline-flex: the line break after the label in Moodle's template is not a space before the
+    // colon, "Select visible groups : All participants".)
     [class~="small"] {
-        display: inline !important; /* stylelint-disable-line declaration-no-important */ // (Over .d-block.)
+        display: inline-flex !important; /* stylelint-disable-line declaration-no-important */ // (Over .d-block.)
         color: $salek-text-muted;
         font-size: inherit;
 
@@ -364,6 +366,44 @@ $salek-w-type: ':not(salek-weight)';
 
     [class~="fw-bold"] {
         font-weight: 600 !important; /* stylelint-disable-line declaration-no-important */
+    }
+}
+
+// Letters to filter a list by name (the theme's letter panel, Moodle's "Filter by name" menu):
+// plain letters without a frame, a light background under the pointer, the chosen one filled
+// in the brand colour.
+@mixin salek-initial-letters($hover-bg: #fff) {
+    .initialbargroups {
+        justify-content: flex-start !important; /* stylelint-disable-line declaration-no-important */ // (Over .justify-content-center.)
+
+        .pagination {
+            flex-wrap: wrap;
+            gap: 2px;
+            margin: 0;
+        }
+
+        .page-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 30px;
+            height: 30px;
+            padding: 0 6px;
+            border: 0;
+            border-radius: 9px !important; /* stylelint-disable-line declaration-no-important */
+            background: transparent;
+            color: #334155;
+            font-size: .8125rem;
+
+            &:hover {
+                background-color: $hover-bg;
+            }
+        }
+
+        .page-item.active .page-link {
+            background-color: var(--bs-primary);
+            color: #fff;
+        }
     }
 }
 
@@ -548,11 +588,16 @@ $salek-w-type: ':not(salek-weight)';
                 box-shadow: 0 0 0 3px rgba(var(--bs-primary-rgb), .15);
             }
 
-            // A condition's kind ("Category") is fixed once chosen; it reads as its name, not as a
-            // disabled field.
+            // A condition's kind ("Category") is fixed once chosen, as the bank's "Match all": plain
+            // text, its name, not a field with an arrow that looks as if it opened (it did not).
             &:disabled {
-                background-color: $salek-surface;
+                padding-inline: 0;
+                background-color: transparent;
+                background-image: none;
+                box-shadow: none;
                 color: $salek-text-strong;
+                font-weight: 600;
+                cursor: default;
             }
         }
 
