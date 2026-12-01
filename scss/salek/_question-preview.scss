@@ -282,6 +282,19 @@ $salek-preview-row-line: #f0f2f5; // (The rows' lines inside a box: lighter than
     }
 }
 
+// An answer's right-to-left box, wherever a question is shown (all the question types with a text
+// box, the gaps of a cloze too): each in the direction of what is in it, still on the box's right.
+// A number or English left to right: "-8" kept its minus on the right in a right-to-left box
+// (Moodle sets no direction on them). Something starting with a Farsi letter as before. Only the
+// display: the answer stays as typed. Boxes the question's text puts left to right (dir="ltr",
+// as many cloze tables' cells, written so for this) stay as they were. (A browser without :dir():
+// as before.)
+.que .formulation input[type="text"]:dir(rtl) {
+    unicode-bidi: plaintext;
+    /*rtl:ignore*/
+    text-align: right;
+}
+
 #{$salek-preview} {
     // (The popup page has no navbar: no room kept for it.)
     #page {
