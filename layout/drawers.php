@@ -305,6 +305,9 @@ $PAGE->requires->js_call_amd('theme_boost_union/filtersready', 'init');
 // Every page: dropdown menus clear of the bars fixed at the window's bottom (they opened under them).
 $PAGE->requires->js_call_amd('theme_boost_union/dropdownroom', 'init');
 
+// Every page, phones: the breadcrumb swiped sideways, shown from its end (the current page).
+$PAGE->requires->js_call_amd('theme_boost_union/breadcrumbswipe', 'init');
+
 // The calendar page and the Dashboard: the month calendar with a side panel for today.
 if ($PAGE->pagetype === 'calendar-view' || $PAGE->pagetype === 'my-index') {
     $PAGE->requires->js_call_amd('theme_boost_union/calendarpanel', 'init', [[
