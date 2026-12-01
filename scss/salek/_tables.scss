@@ -404,6 +404,43 @@ body:not(.pagelayout-login) #region-main .gradetreebox {
     }
 }
 
+// A wide table's scroll line over Moodle's bar at the window's bottom ("Show 10" on the assignment's
+// submissions, the grader report) while that bar is shown, not on it (the line ran across its list):
+// the bar's height from Moodle's variable, which Moodle sets only while the bar is shown (on phones it
+// slides away as the page scrolls down). Not the question bank, whose bar the theme puts under the
+// list. (The id weight keepers: over the grader report's own rule, three ids.)
+#page.hasstickyfooter:not(.salek-has-bulkactions)#{$salek-w-id}#{$salek-w-id} #region-main .qbank-sticky-scroll-zone-bottom {
+    bottom: var(--sticky-footer-total-height, 0px);
+
+    @include media-breakpoint-down(md) {
+        :root#{salek-has(bottom-menu, 0, 2, 0)} & {
+            bottom: calc(60px + var(--sticky-footer-total-height, 0px));
+        }
+    }
+}
+
+// Phones: the drawers' round buttons (course index, blocks), at Moodle's place near the window's
+// bottom, higher only as much as they need to keep 8px above what is at the bottom: the phone's
+// menu (60px), Moodle's bar while it is shown and a wide table's scroll line (28px). They slide
+// there and back with Moodle's bar, as does the scroll line. (They were on the line.)
+@include media-breakpoint-down(md) {
+    :root#{salek-has(bottom-menu, 0, 2, 0)} #page.drawers:not(.salek-has-bulkactions) {
+        .drawer-toggles .drawer-left-toggle,
+        .drawer-toggles .drawer-right-toggle {
+            top: min(calc(99vh - (#{$navbar-height} * 2.5)), calc(100vh - 60px - var(--sticky-footer-total-height, 0px) - var(--salek-bottom-line, 0px) - 8px - 42px));
+            transition: top .2s ease, transform .2s ease, left .2s ease, right .2s ease;
+        }
+
+        #region-main .qbank-sticky-scroll-zone-bottom {
+            transition: bottom .2s ease;
+        }
+    }
+
+    :root#{salek-has(bottom-menu, 0, 2, 0)} body.salek-has-wide-table #page.drawers {
+        --salek-bottom-line: 28px;
+    }
+}
+
 body.salek-has-wide-table #region-main {
     @include salek-bottom-scrollbar(0);
 

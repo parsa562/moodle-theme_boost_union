@@ -366,6 +366,10 @@ body:not(.pagelayout-login) #region-main div[role="main"] > form.mform#{salek-ha
     @include salek-sheet-bleed;
     position: static !important;
     z-index: auto !important;
+    // (Not moved down by its height when Moodle hides the bar on phones, at the page's end: it fell
+    // on the footer.)
+    transform: none !important;
+    transition: none !important;
     width: auto !important;
     margin-top: 0;
     padding-block: 16px;

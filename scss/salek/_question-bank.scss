@@ -1012,6 +1012,10 @@ body#page-question-edit #page.drawers #region-main.salek-has-qbank-hero .tertiar
 #region-main #sticky-footer:has(#bulkactionsui-container) {
     position: static !important;
     z-index: auto !important;
+    // (Not moved down by its height when Moodle hides the bar on phones, at the page's end: it fell
+    // on the footer.)
+    transform: none !important;
+    transition: none !important;
     width: auto !important;
     min-height: 0 !important;
     margin-top: 12px;
