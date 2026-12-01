@@ -129,6 +129,77 @@ $salek-w-type: ':not(salek-weight)';
 }
 
 // From the controls part.
+// The footer's links (the "?" button's panel on desktop, the card under the content on phones):
+// its links as rows (icon in the brand colour, the text in the ink colour), a hairline between the
+// groups, "Powered by Moodle" small and quiet. The site's extra footer HTML (a script here) has no
+// box of its own (it was an empty group with its lines); anything it shows is in the panel.
+@mixin salek-footer-links {
+    // (Attribute form: Boost Union @extends .footer-section to the user tour's reset link, see 4;
+    // that link is named here itself.)
+    [class~="footer-section"],
+    .tool_usertours-resettourcontainer .usertour {
+        padding: 10px 20px !important; /* stylelint-disable-line declaration-no-important */
+        border-bottom: 0 !important; /* stylelint-disable-line declaration-no-important */
+
+        > div {
+            padding: 0;
+        }
+    }
+
+    // (A line over each group after the first, so a group left out leaves no line.)
+    [class~="footer-section"] ~ [class~="footer-section"] {
+        border-top: 1px solid $salek-line;
+    }
+
+    [class~="footer-section"].salek-footer-extra {
+        display: contents;
+    }
+
+    .tool_usertours-resettourcontainer:empty {
+        display: none;
+    }
+
+    .footer-support-link a,
+    .tool_dataprivacy a,
+    .tool_usertours-resettourcontainer a {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 40px;
+        color: $salek-ink;
+        font-size: .875rem;
+        font-weight: 500;
+        text-decoration: none;
+
+        .icon {
+            width: 16px;
+            margin: 0;
+            color: var(--bs-primary);
+            font-size: 15px;
+        }
+
+        // (The "opens in a new window" arrow: small and quiet, after the text.)
+        .icon.ms-1 {
+            margin-inline-start: -4px !important; /* stylelint-disable-line declaration-no-important */
+            color: $salek-text-muted;
+            font-size: 11px;
+        }
+    }
+
+    // "Powered by Moodle", the version ("Moodle" a plain link in the brand colour).
+    [class~="footer-section"].salek-footer-powered {
+        padding-block: 14px !important; /* stylelint-disable-line declaration-no-important */
+        color: $salek-text-muted;
+        font-size: .75rem;
+        line-height: 1.7;
+
+        a {
+            color: var(--bs-primary);
+            text-decoration: none;
+        }
+    }
+}
+
 @mixin salek-dropdown-menu {
     .dropdown-menu {
         padding: 6px;
