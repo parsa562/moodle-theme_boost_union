@@ -220,7 +220,8 @@ body.page-mycourses {
                 background-color: #eef1f5;
             }
 
-            .list-image {
+            .list-image,
+            .summary-image {
                 box-shadow: 0 0 0 1px rgb(15 23 42 / 6%), 0 2px 6px rgb(15 23 42 / 8%);
             }
 
@@ -228,8 +229,17 @@ body.page-mycourses {
                 align-items: center;
             }
 
-            .list-image {
+            .list-image,
+            .summary-image {
                 border-radius: 12px !important; /* stylelint-disable-line declaration-no-important */ // (Over .rounded.)
+            }
+
+            // The summary view's picture: across its column, in the cards' proportions (Moodle: an
+            // 80px square at the start of a column twice as wide, the rest of it empty).
+            .summary-image {
+                width: 100%;
+                height: auto;
+                aspect-ratio: 16 / 9;
             }
 
             .coursename {
@@ -246,6 +256,74 @@ body.page-mycourses {
             .summary {
                 color: $salek-text-muted;
                 font-size: .8125rem;
+            }
+
+            // The summary view: a summary's first four lines, fading out while there is more; the
+            // rest behind "Show more" (theme JS summarymore, which shows the button only then).
+            &.course-summaryitem .summary {
+                max-height: 6.6em; // Four lines of 1.65.
+                overflow: hidden;
+                line-height: 1.65;
+
+                &.salek-summary-cut {
+                    mask-image: linear-gradient(to bottom, #000 calc(100% - 1.65em), transparent);
+                }
+
+                &.salek-summary-open {
+                    max-height: none;
+                }
+            }
+
+            // "Show more" / "Show less": a small text button in the brand colour, its arrow turning.
+            .salek-summary-toggle {
+                display: inline-flex;
+                align-self: flex-start;
+                align-items: center;
+                gap: 4px;
+                margin-top: 4px;
+                margin-inline-start: -8px; // The text in line with the summary's.
+                padding: 4px 8px;
+                border: 0;
+                border-radius: 8px;
+                background: none;
+                color: var(--bs-primary);
+                font-size: .8125rem;
+                font-weight: 600;
+
+                &:hover,
+                &:focus-visible {
+                    background-color: rgba(var(--bs-primary-rgb), .08);
+                }
+
+                &[hidden] {
+                    display: none;
+                }
+
+                .icon {
+                    width: auto;
+                    height: auto;
+                    margin: 0;
+                    font-size: .75em;
+                    transition: transform .2s;
+                }
+
+                .salek-summary-less {
+                    display: none;
+                }
+
+                &[aria-expanded="true"] {
+                    .salek-summary-more {
+                        display: none;
+                    }
+
+                    .salek-summary-less {
+                        display: inline;
+                    }
+
+                    .icon {
+                        transform: rotate(180deg);
+                    }
+                }
             }
 
             // No category (also in the summary view, where it is drawn differently).
