@@ -123,11 +123,12 @@ body.course-1:not(.pagelayout-frontpage) #page.drawers .main-inner:has(.secondar
    the Dashboard, My courses, the calendar, a profile's or a course's header card...): that box as
    far under the top bar as on the site home (Moodle's 24px top padding back, which these pages
    dropped with the others for a breadcrumb's row they don't have). The pages with a breadcrumb or
-   a search box keep theirs; the messages (as high as the window) and phones as they were.
+   a search box keep theirs; phones as they were. (The messages page too: its box is as high as
+   the window less this space, see _messages.scss.)
    (#topofscroll, the .main-inner: Boost Union extends .main-inner, and scssphp wrote that copy
    of this selector broken, which took the whole rule away.) */
 @include media-breakpoint-up(md) {
-    body:not(.pagelayout-frontpage):not(#page-message-index) #page.drawers #topofscroll#{salek-has-not(breadcrumb-item, 1, 1, 0)}#{salek-has-not(header-simplesearch, 1, 1, 0)} {
+    body:not(.pagelayout-frontpage) #page.drawers #topofscroll#{salek-has-not(breadcrumb-item, 1, 1, 0)}#{salek-has-not(header-simplesearch, 1, 1, 0)} {
         padding-top: 1.5rem;
 
         // (The first box itself at that place, not lower: the course header's empty row for its
