@@ -7,6 +7,15 @@
    lines, white fields with a hairline border, soft secondary buttons.
    ========================================================================== */
 
+// The cards' corner: 20px, 16px on phones (smaller boxes, the same feel).
+:root {
+    --salek-card-radius: 20px;
+
+    @include media-breakpoint-down(md) {
+        --salek-card-radius: 16px;
+    }
+}
+
 /* 1. Page-level white boxes: shared surfaces, with a separate radius for the tab bar.
       The admin SCSS sets .5rem !important on #region-main and the tab bar. */
 body:not(.pagelayout-frontpage) #page.drawers #region-main {

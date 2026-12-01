@@ -48,8 +48,8 @@ body.salek-settings-page #page.drawers #region-main {
         @include media-breakpoint-up(md) {
             > fieldset:first-of-type > [class~="d-flex"] {
                 border-top: 0;
-                border-start-start-radius: $salek-card-radius-lg - 1px;
-                border-start-end-radius: $salek-card-radius-lg - 1px;
+                border-start-start-radius: calc(#{$salek-card-radius-lg} - 1px);
+                border-start-end-radius: calc(#{$salek-card-radius-lg} - 1px);
             }
         }
 
@@ -57,8 +57,8 @@ body.salek-settings-page #page.drawers #region-main {
         // "Required" note under it.
         @include media-breakpoint-up(md) {
             > .fitem[data-groupname="buttonar"] {
-                border-end-start-radius: $salek-card-radius-lg - 1px !important; /* stylelint-disable-line declaration-no-important */
-                border-end-end-radius: $salek-card-radius-lg - 1px !important; /* stylelint-disable-line declaration-no-important */
+                border-end-start-radius: calc(#{$salek-card-radius-lg} - 1px) !important; /* stylelint-disable-line declaration-no-important */
+                border-end-end-radius: calc(#{$salek-card-radius-lg} - 1px) !important; /* stylelint-disable-line declaration-no-important */
             }
 
             // "Required" on the band: in line with the labels (the card has side padding).
@@ -73,8 +73,8 @@ body.salek-settings-page #page.drawers #region-main {
             }
 
             > .fdescription.required {
-                border-end-start-radius: $salek-card-radius-lg - 1px !important; /* stylelint-disable-line declaration-no-important */
-                border-end-end-radius: $salek-card-radius-lg - 1px !important; /* stylelint-disable-line declaration-no-important */
+                border-end-start-radius: calc(#{$salek-card-radius-lg} - 1px) !important; /* stylelint-disable-line declaration-no-important */
+                border-end-end-radius: calc(#{$salek-card-radius-lg} - 1px) !important; /* stylelint-disable-line declaration-no-important */
             }
         }
 

@@ -339,7 +339,7 @@ $salek-preview-row-line: #f0f2f5; // (The rows' lines inside a box: lighter than
         @include media-breakpoint-down(md) {
             --salek-preview-pad: 16px;
             margin: 20px auto !important; /* stylelint-disable-line declaration-no-important */
-            border-radius: 20px !important; /* stylelint-disable-line declaration-no-important */
+            border-radius: $salek-card-radius !important; /* stylelint-disable-line declaration-no-important */
         }
     }
 
@@ -589,8 +589,8 @@ $salek-preview-row-line: #f0f2f5; // (The rows' lines inside a box: lighter than
 
             > [class~="d-flex"] > H2 + H2 {
                 grid-row: 3;
-                margin: 18px 0 32px !important; /* stylelint-disable-line declaration-no-important */
-                font-size: 1.375rem;
+                margin: 14px 0 24px !important; /* stylelint-disable-line declaration-no-important */
+                font-size: 1.25rem;
             }
 
             > .alert {

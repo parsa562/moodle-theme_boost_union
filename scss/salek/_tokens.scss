@@ -5,7 +5,7 @@
 $salek-space-inset: 24px;       // Content inset in sheets and cards, md and up.
 $salek-space-inset-sm: 16px;    // Content inset below md.
 $salek-space-stack: 24px;       // Gap between cards on canvas pages.
-$salek-card-radius: 20px;
+$salek-card-radius: var(--salek-card-radius, 20px); // 16px on phones (_base.scss).
 $salek-card-shadow: 0 0 8px rgb(15 23 42 / 6%); // Even on all sides, short and faint.
 
 // From the messages part.
@@ -77,7 +77,7 @@ $salek-table-head-bg: #edf1f6;
 $salek-table-head-line: #c9d2de;
 $salek-table-row-line: #e3e8ef;
 $salek-text-muted: #4b5870;       // Secondary text, 7:1 on white.
-$salek-card-radius-lg: 20px;
+$salek-card-radius-lg: var(--salek-card-radius, 20px);
 $salek-card-pad: var(--salek-qb-pad); // 32px, 16px on phones (set below).
 $salek-card-shadow-lg: 0 1px 2px rgb(15 23 42 / 6%), 0 10px 28px -14px rgb(15 23 42 / 18%);
 $salek-text-strong: #0f172a;

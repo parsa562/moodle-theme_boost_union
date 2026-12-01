@@ -88,6 +88,10 @@ body#page-calendar-view .maincalendar {
             color: $salek-text-strong;
             font-size: 1.75rem;
             font-weight: 700;
+
+            @include media-breakpoint-down(md) {
+                font-size: 1.375rem;
+            }
             line-height: 1.2;
             text-align: start;
         }

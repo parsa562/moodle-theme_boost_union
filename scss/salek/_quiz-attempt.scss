@@ -250,7 +250,7 @@ $salek-quiz-card-shadow: 0 0 0 1px rgb(15 23 42 / 7%), 0 0 24px rgb(15 23 42 / 9
     box-shadow: $salek-quiz-card-shadow;
 
     @include media-breakpoint-down(md) {
-        border-radius: 20px;
+        border-radius: $salek-card-radius;
     }
 }
 
@@ -312,7 +312,7 @@ body#page-mod-quiz-review {
             text-shadow: 0 1px 0 rgb(255 255 255 / 35%);
 
             @include media-breakpoint-down(md) {
-                font-size: 1.375rem;
+                font-size: 1.25rem;
             }
         }
 
@@ -1107,7 +1107,7 @@ body#page-mod-quiz-review table.salek-quiz-summary {
     border-radius: 28px !important; /* stylelint-disable-line declaration-no-important */ // (Over the tables' 16px.)
 
     @include media-breakpoint-down(md) {
-        border-radius: 20px !important; /* stylelint-disable-line declaration-no-important */
+        border-radius: $salek-card-radius !important; /* stylelint-disable-line declaration-no-important */
     }
 
     box-shadow: $salek-quiz-card-shadow !important; /* stylelint-disable-line declaration-no-important */

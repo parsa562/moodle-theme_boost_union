@@ -1265,6 +1265,11 @@ $salek-w-type: ':not(salek-weight)';
     font-size: 1.375rem;
     font-weight: 700;
     line-height: 1.4;
+
+    // (Phones: 20px, the titles a little smaller with the boxes.)
+    @include media-breakpoint-down(md) {
+        font-size: 1.25rem;
+    }
 }
 
 @mixin salek-section-title {

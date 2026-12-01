@@ -838,6 +838,11 @@ $salek-toolbar: '.tertiary-navigation' + salek-has(nav-title, 0, 2, 1);
         H2 {
             margin: 0;
             margin-inline-end: 8px;
+
+            // (Phones: 20px as the other titles; Moodle's 1.4rem.)
+            @include media-breakpoint-down(md) {
+                font-size: 1.25rem;
+            }
         }
 
         // The main button ("Grade") at the end.
@@ -1005,4 +1010,12 @@ $salek-toolbar: '.tertiary-navigation' + salek-has(nav-title, 0, 2, 1);
 #{$salek-sheet-page} #region-main div[role="main"] > #maincontent + form.mform > fieldset:first-of-type:not(.collapsible):only-of-type > [class~="d-flex"]#{salek-has(ftoggler, 0, 1, 0)} + .fcontainer {
     margin-top: 0;
     padding-top: 0 !important; /* stylelint-disable-line declaration-no-important */
+}
+
+// Phones: the course's name in the course header 24px (Boost Union's large title is at least 2rem,
+// 33px, the biggest text on a phone screen).
+@include media-breakpoint-down(md) {
+    #bucourseheader .bucoursetitle .page-header-headings h1 {
+        font-size: 1.5rem !important; /* stylelint-disable-line declaration-no-important */
+    }
 }

@@ -231,7 +231,7 @@ body:is(#page-mod-quiz-comment, #page-mod-quiz-reviewquestion) {
         box-shadow: $salek-quiz-card-shadow !important; /* stylelint-disable-line declaration-no-important */
 
         @include media-breakpoint-down(md) {
-            border-radius: 20px !important; /* stylelint-disable-line declaration-no-important */
+            border-radius: $salek-card-radius !important; /* stylelint-disable-line declaration-no-important */
         }
     }
 
