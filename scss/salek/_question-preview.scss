@@ -117,6 +117,52 @@ $salek-preview-row-line: #f0f2f5; // (The rows' lines inside a box: lighter than
             vertical-align: middle;
             background-color: #94a3b8;
         }
+
+        // Phones: two lines instead of three or four. The number at the start and the state at
+        // the end of the first (the quiz's flag and edit link after it, as icons); the mark (and
+        // the version) under them, without the dashes, which started the wrapped lines.
+        @include media-breakpoint-down(md) {
+            row-gap: 0;
+
+            .no {
+                order: 0;
+                margin-inline-end: auto;
+            }
+
+            .state {
+                order: 1;
+                margin-inline-end: 0;
+            }
+
+            > :is(.questionflag, .editquestion) {
+                order: 2;
+            }
+
+            // (The end of the first line.)
+            &::after {
+                content: "";
+                order: 3;
+                flex-basis: 100%;
+                height: 0;
+            }
+
+            .grade {
+                order: 4;
+                margin-top: 6px;
+            }
+
+            // (The version at the line's other end.)
+            > [class~="badge"] {
+                order: 5;
+                margin-top: 6px;
+                margin-inline-start: auto;
+            }
+
+            .grade::before,
+            .state::before {
+                display: none;
+            }
+        }
     }
 
     &:is(.notyetanswered, .invalidanswer) {
@@ -240,6 +286,23 @@ $salek-preview-row-line: #f0f2f5; // (The rows' lines inside a box: lighter than
     // (The popup page has no navbar: no room kept for it.)
     #page {
         margin-top: 0 !important; /* stylelint-disable-line declaration-no-important */
+    }
+
+    // Phones: the card 8px from the screen's sides, as the other pages' sheets. (#page has no
+    // side padding there: Moodle's row went 12px past the screen, which then scrolled sideways,
+    // and the card touched both sides.)
+    @include media-breakpoint-down(md) {
+        #page {
+            padding-inline: 8px;
+        }
+
+        #page-content {
+            margin-inline: 0;
+        }
+
+        #region-main-box {
+            padding-inline: 0;
+        }
     }
 
     #region-main {
@@ -452,8 +515,10 @@ $salek-preview-row-line: #f0f2f5; // (The rows' lines inside a box: lighter than
             margin: 0;
         }
 
+        // (The version is the pill's text: without the frame and fill of the site's badges.)
         > [class~="d-flex"] > H3 .badge {
             padding: 0;
+            border: 0;
             background: none !important; /* stylelint-disable-line declaration-no-important */
             color: var(--bs-primary) !important; /* stylelint-disable-line declaration-no-important */
             font-size: inherit;
@@ -601,15 +666,35 @@ $salek-preview-row-line: #f0f2f5; // (The rows' lines inside a box: lighter than
             font-size: .9375rem;
             font-weight: 500;
 
-            // (Those that can't be used now: before an answer "Start again", after it the rest.)
-            &:disabled {
+            // (Those that can't be used now: before an answer "Start again", after it the rest;
+            // disabled="disabled" as the page comes. While it sends an answer Moodle disables them
+            // all, with another value: those in use stay, dimmed, the others are kept hidden by
+            // theme JS previewbuttons.)
+            &[disabled="disabled"],
+            &[hidden] {
                 display: none;
             }
         }
 
-        > #id_finish_question_preview:not(:disabled) {
+        > #id_finish_question_preview:not([disabled="disabled"]) {
             color: var(--bs-primary);
             font-weight: 700;
+        }
+
+        // Phones: all on one line, "Submit and finish" first (smaller words and less space
+        // around them; a line too narrow for them still wraps).
+        @include media-breakpoint-down(md) {
+            column-gap: 4px;
+            padding-inline: calc(var(--salek-preview-pad) - 8px);
+
+            > input[type="submit"] {
+                padding-inline: 8px !important; /* stylelint-disable-line declaration-no-important */
+                font-size: .875rem;
+            }
+
+            > #id_finish_question_preview {
+                order: -1;
+            }
         }
     }
 
@@ -620,13 +705,18 @@ $salek-preview-row-line: #f0f2f5; // (The rows' lines inside a box: lighter than
         justify-content: flex-end;
         margin: 36px 0 12px;
 
+        // (As the controls' plain words, "Save"…: the ink colour; the brand's bold blue is for
+        // "Submit and finish".)
         .collapseexpand {
             @include salek-preview-word-button;
+            --bs-btn-color: #{$salek-ink};
+            --bs-btn-hover-color: #{$salek-ink};
             min-height: 0;
             border: 0;
             background: none;
+            color: $salek-ink !important; /* stylelint-disable-line declaration-no-important */
             font-size: .9375rem;
-            font-weight: 700;
+            font-weight: 500;
         }
     }
 
@@ -1005,3 +1095,251 @@ $salek-preview-row-line: #f0f2f5; // (The rows' lines inside a box: lighter than
         }
     }
 }
+
+/* The Amber design (the user's, 2026-11-30, tried on the page as a script and chosen over a calm
+   white one): the header an amber band with a faint grain and clusters of dots, its pills white
+   with a brown line, the name dark brown; the question's line white, its text on a light grey
+   band; the feedback between dotted lines; the controls on white; the boxes white with a grey
+   line; the page a little darker around the card. Its values as the script had them, here only
+   (its !important too: the script's rules are over the page's own ones above). */
+$salek-amber-art: "%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cdefs%3E%3Cpattern id='srDS' width='9' height='9' patternUnits='userSpaceOnUse'%3E%3Ccircle cx='4.5' cy='4.5' r='1.1' fill='%23FFFFFF'/%3E%3C/pattern%3E%3Cpattern id='srDL' width='9' height='9' patternUnits='userSpaceOnUse'%3E%3Ccircle cx='4.5' cy='4.5' r='2.1' fill='%23FFFFFF'/%3E%3C/pattern%3E%3Cpattern id='srLS' width='9' height='9' patternUnits='userSpaceOnUse'%3E%3Ccircle cx='4.5' cy='4.5' r='1.1' fill='%23C45A0A'/%3E%3C/pattern%3E%3Cpattern id='srLL' width='9' height='9' patternUnits='userSpaceOnUse'%3E%3Ccircle cx='4.5' cy='4.5' r='2.1' fill='%23C45A0A'/%3E%3C/pattern%3E%3Cfilter id='srLight' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0025 0.0055' numOctaves='2' seed='7' result='n'/%3E%3CfeColorMatrix in='n' type='matrix' values='0 0 0 0 1  0 0 0 0 0.97  0 0 0 0 0.86  3.4 0 0 0 -1.35'/%3E%3CfeGaussianBlur stdDeviation='10'/%3E%3C/filter%3E%3Cfilter id='srDark' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0025 0.0055' numOctaves='2' seed='7' result='n'/%3E%3CfeColorMatrix in='n' type='matrix' values='0 0 0 0 0.86  0 0 0 0 0.4  0 0 0 0 0.05  -3.4 0 0 0 1.55'/%3E%3CfeGaussianBlur stdDeviation='10'/%3E%3C/filter%3E%3ClinearGradient id='srTop' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23C85F0C' stop-opacity='1'/%3E%3Cstop offset='.3' stop-color='%23C85F0C' stop-opacity='.55'/%3E%3Cstop offset='.6' stop-color='%23C85F0C' stop-opacity='.15'/%3E%3Cstop offset='1' stop-color='%23C85F0C' stop-opacity='0'/%3E%3C/linearGradient%3E%3CradialGradient id='srFade' cx='50%25' cy='50%25' r='50%25'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='1' stop-color='%23000'/%3E%3C/radialGradient%3E%3Cmask id='srA' maskUnits='userSpaceOnUse' x='0' y='0' width='100%25' height='100%25'%3E%3Cellipse cx='80.717%25' cy='8.696%25' rx='25.785%25' ry='82.609%25' fill='url(%23srFade)'/%3E%3C/mask%3E%3Cmask id='srB' maskUnits='userSpaceOnUse' x='0' y='0' width='100%25' height='100%25'%3E%3Cellipse cx='80.717%25' cy='8.696%25' rx='14.574%25' ry='47.826%25' fill='url(%23srFade)'/%3E%3C/mask%3E%3Cmask id='srC' maskUnits='userSpaceOnUse' x='0' y='0' width='100%25' height='100%25'%3E%3Cellipse cx='100.000%25' cy='100.000%25' rx='21.300%25' ry='73.913%25' fill='url(%23srFade)'/%3E%3C/mask%3E%3Cmask id='srD' maskUnits='userSpaceOnUse' x='0' y='0' width='100%25' height='100%25'%3E%3Cellipse cx='100.000%25' cy='100.000%25' rx='11.211%25' ry='39.130%25' fill='url(%23srFade)'/%3E%3C/mask%3E%3Cmask id='srG' maskUnits='userSpaceOnUse' x='0' y='0' width='100%25' height='100%25'%3E%3Cellipse cx='2.242%25' cy='100.000%25' rx='20.179%25' ry='54.348%25' fill='url(%23srFade)'/%3E%3C/mask%3E%3Cmask id='srH' maskUnits='userSpaceOnUse' x='0' y='0' width='100%25' height='100%25'%3E%3Cellipse cx='2.242%25' cy='100.000%25' rx='10.650%25' ry='28.261%25' fill='url(%23srFade)'/%3E%3C/mask%3E%3C/defs%3E%3Crect width='100%25' height='100%25' filter='url(%23srLight)' opacity='.22'/%3E%3Crect width='100%25' height='100%25' filter='url(%23srDark)' opacity='.2'/%3E%3Crect width='100%25' height='100%25' fill='url(%23srTop)' opacity='.16'/%3E%3Cg opacity='.6'%3E%3Crect width='100%25' height='100%25' fill='url(%23srDS)' mask='url(%23srA)'/%3E%3Crect width='100%25' height='100%25' fill='url(%23srDL)' mask='url(%23srB)'/%3E%3Crect width='100%25' height='100%25' fill='url(%23srDS)' mask='url(%23srC)'/%3E%3Crect width='100%25' height='100%25' fill='url(%23srDL)' mask='url(%23srD)'/%3E%3C/g%3E%3Cg opacity='.5'%3E%3Crect width='100%25' height='100%25' fill='url(%23srLS)' mask='url(%23srG)'/%3E%3Crect width='100%25' height='100%25' fill='url(%23srLL)' mask='url(%23srH)'/%3E%3C/g%3E%3C/svg%3E";
+
+$salek-amber-art-rtl: "%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cdefs%3E%3Cpattern id='srDS' width='9' height='9' patternUnits='userSpaceOnUse'%3E%3Ccircle cx='4.5' cy='4.5' r='1.1' fill='%23FFFFFF'/%3E%3C/pattern%3E%3Cpattern id='srDL' width='9' height='9' patternUnits='userSpaceOnUse'%3E%3Ccircle cx='4.5' cy='4.5' r='2.1' fill='%23FFFFFF'/%3E%3C/pattern%3E%3Cpattern id='srLS' width='9' height='9' patternUnits='userSpaceOnUse'%3E%3Ccircle cx='4.5' cy='4.5' r='1.1' fill='%23C45A0A'/%3E%3C/pattern%3E%3Cpattern id='srLL' width='9' height='9' patternUnits='userSpaceOnUse'%3E%3Ccircle cx='4.5' cy='4.5' r='2.1' fill='%23C45A0A'/%3E%3C/pattern%3E%3Cfilter id='srLight' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0025 0.0055' numOctaves='2' seed='7' result='n'/%3E%3CfeColorMatrix in='n' type='matrix' values='0 0 0 0 1  0 0 0 0 0.97  0 0 0 0 0.86  3.4 0 0 0 -1.35'/%3E%3CfeGaussianBlur stdDeviation='10'/%3E%3C/filter%3E%3Cfilter id='srDark' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0025 0.0055' numOctaves='2' seed='7' result='n'/%3E%3CfeColorMatrix in='n' type='matrix' values='0 0 0 0 0.86  0 0 0 0 0.4  0 0 0 0 0.05  -3.4 0 0 0 1.55'/%3E%3CfeGaussianBlur stdDeviation='10'/%3E%3C/filter%3E%3ClinearGradient id='srTop' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23C85F0C' stop-opacity='1'/%3E%3Cstop offset='.3' stop-color='%23C85F0C' stop-opacity='.55'/%3E%3Cstop offset='.6' stop-color='%23C85F0C' stop-opacity='.15'/%3E%3Cstop offset='1' stop-color='%23C85F0C' stop-opacity='0'/%3E%3C/linearGradient%3E%3CradialGradient id='srFade' cx='50%25' cy='50%25' r='50%25'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='1' stop-color='%23000'/%3E%3C/radialGradient%3E%3Cmask id='srA' maskUnits='userSpaceOnUse' x='0' y='0' width='100%25' height='100%25'%3E%3Cellipse cx='19.283%25' cy='8.696%25' rx='25.785%25' ry='82.609%25' fill='url(%23srFade)'/%3E%3C/mask%3E%3Cmask id='srB' maskUnits='userSpaceOnUse' x='0' y='0' width='100%25' height='100%25'%3E%3Cellipse cx='19.283%25' cy='8.696%25' rx='14.574%25' ry='47.826%25' fill='url(%23srFade)'/%3E%3C/mask%3E%3Cmask id='srC' maskUnits='userSpaceOnUse' x='0' y='0' width='100%25' height='100%25'%3E%3Cellipse cx='0.000%25' cy='100.000%25' rx='21.300%25' ry='73.913%25' fill='url(%23srFade)'/%3E%3C/mask%3E%3Cmask id='srD' maskUnits='userSpaceOnUse' x='0' y='0' width='100%25' height='100%25'%3E%3Cellipse cx='0.000%25' cy='100.000%25' rx='11.211%25' ry='39.130%25' fill='url(%23srFade)'/%3E%3C/mask%3E%3Cmask id='srG' maskUnits='userSpaceOnUse' x='0' y='0' width='100%25' height='100%25'%3E%3Cellipse cx='97.758%25' cy='100.000%25' rx='20.179%25' ry='54.348%25' fill='url(%23srFade)'/%3E%3C/mask%3E%3Cmask id='srH' maskUnits='userSpaceOnUse' x='0' y='0' width='100%25' height='100%25'%3E%3Cellipse cx='97.758%25' cy='100.000%25' rx='10.650%25' ry='28.261%25' fill='url(%23srFade)'/%3E%3C/mask%3E%3C/defs%3E%3Crect width='100%25' height='100%25' filter='url(%23srLight)' opacity='.22'/%3E%3Crect width='100%25' height='100%25' filter='url(%23srDark)' opacity='.2'/%3E%3Crect width='100%25' height='100%25' fill='url(%23srTop)' opacity='.16'/%3E%3Cg opacity='.6'%3E%3Crect width='100%25' height='100%25' fill='url(%23srDS)' mask='url(%23srA)'/%3E%3Crect width='100%25' height='100%25' fill='url(%23srDL)' mask='url(%23srB)'/%3E%3Crect width='100%25' height='100%25' fill='url(%23srDS)' mask='url(%23srC)'/%3E%3Crect width='100%25' height='100%25' fill='url(%23srDL)' mask='url(%23srD)'/%3E%3C/g%3E%3Cg opacity='.5'%3E%3Crect width='100%25' height='100%25' fill='url(%23srLS)' mask='url(%23srG)'/%3E%3Crect width='100%25' height='100%25' fill='url(%23srLL)' mask='url(%23srH)'/%3E%3C/g%3E%3C/svg%3E";
+
+// The Amber band (the preview's header, the quiz's title card): the grain and the dots (the user's
+// script's drawing, as a picture the band's size) over the amber gradients; turned round on
+// right-to-left pages (the light side, under the title, at the start; the dots at the other
+// corners).
+@mixin salek-amber-band {
+    background:
+        url("data:image/svg+xml,#{$salek-amber-art}") 0 0 / 100% 100% no-repeat border-box,
+        radial-gradient(1000px 520px at 0% 0%, rgb(255 230 168 / 55%) 0%, rgb(255 230 168 / 27.5%) 40%, rgb(255 230 168 / 0%) 100%),
+        radial-gradient(1000px 520px at 100% 110%, rgb(226 101 15 / 40%) 0%, rgb(226 101 15 / 20%) 40%, rgb(226 101 15 / 0%) 100%),
+        linear-gradient(100deg, #ffd27a 0%, #f9ae4a 50%, #ee7f28 100%) !important; /* stylelint-disable-line declaration-no-important */
+
+    [dir="rtl"] & {
+        background:
+            url("data:image/svg+xml,#{$salek-amber-art-rtl}") 0 0 / 100% 100% no-repeat border-box,
+            radial-gradient(1000px 520px at 100% 0%, rgb(255 230 168 / 55%) 0%, rgb(255 230 168 / 27.5%) 40%, rgb(255 230 168 / 0%) 100%),
+            radial-gradient(1000px 520px at 0% 110%, rgb(226 101 15 / 40%) 0%, rgb(226 101 15 / 20%) 40%, rgb(226 101 15 / 0%) 100%),
+            linear-gradient(260deg, #ffd27a 0%, #f9ae4a 50%, #ee7f28 100%) !important; /* stylelint-disable-line declaration-no-important */
+    }
+}
+
+// The Amber design's question (the preview's and the quiz's questions): its number's line white, its
+// text on a light grey band, the drag-and-drop words amber, the feedback on grey between dotted
+// lines, its first line in the colour of the answer's state. $bottom-lines: false where each part
+// already has its line above it (the quiz), so no line is doubled.
+@mixin salek-amber-question($bottom-lines: true) {
+    // The question.
+    .que .info {
+        border-bottom: 1px solid #e5e7eb !important; /* stylelint-disable-line declaration-no-important */
+        background: #fff !important; /* stylelint-disable-line declaration-no-important */
+    }
+
+    .que .formulation {
+        border-top: 1px solid #e5e7eb !important; /* stylelint-disable-line declaration-no-important */
+        background: #f7f7f8 !important; /* stylelint-disable-line declaration-no-important */
+
+        @if $bottom-lines {
+            border-bottom: 1px solid #e5e7eb !important; /* stylelint-disable-line declaration-no-important */
+        }
+    }
+
+    .que .draghome,
+    .que .drag {
+        border: 1px solid #1f2937 !important; /* stylelint-disable-line declaration-no-important */
+        border-radius: 2px !important; /* stylelint-disable-line declaration-no-important */
+        background: #fde9c4 !important; /* stylelint-disable-line declaration-no-important */
+        color: #7c2d12 !important; /* stylelint-disable-line declaration-no-important */
+        font-weight: 700 !important; /* stylelint-disable-line declaration-no-important */
+    }
+
+    .que .dropzone {
+        border: 1px dashed #6b7280 !important; /* stylelint-disable-line declaration-no-important */
+    }
+
+    // The feedback.
+    .que .outcome {
+        background: #f7f7f8 !important; /* stylelint-disable-line declaration-no-important */
+
+        @if $bottom-lines {
+            border-bottom: 2px dotted #e3c7bf !important; /* stylelint-disable-line declaration-no-important */
+        }
+
+        // (The weight keepers: over the page's own rule for this title, in salek-question.)
+        > H4#{$salek-w-id}#{$salek-w-id} {
+            border-bottom: 2px dotted #e3c7bf !important; /* stylelint-disable-line declaration-no-important */
+            background: #fff !important; /* stylelint-disable-line declaration-no-important */
+            color: #0f172a !important; /* stylelint-disable-line declaration-no-important */
+        }
+
+        .feedback,
+        .generalfeedback {
+            padding-top: 12px;
+            color: #475569 !important; /* stylelint-disable-line declaration-no-important */
+        }
+
+        .specificfeedback {
+            color: #c2410c !important; /* stylelint-disable-line declaration-no-important */
+        }
+    }
+
+    // Its first line ("This is the right answer."): in the colour of the answer's state, as the
+    // state beside the question's number (a shade darker: a sentence to read).
+    .que.correct .outcome .specificfeedback {
+        color: #15803d !important; /* stylelint-disable-line declaration-no-important */
+    }
+
+    .que.incorrect .outcome .specificfeedback {
+        color: #b91c1c !important; /* stylelint-disable-line declaration-no-important */
+    }
+
+    .que.partiallycorrect .outcome .specificfeedback {
+        color: #b45309 !important; /* stylelint-disable-line declaration-no-important */
+    }
+}
+
+#{$salek-preview} {
+    &,
+    #page-wrapper,
+    #page {
+        background: #e9ecf1 !important; /* stylelint-disable-line declaration-no-important */
+    }
+
+    #region-main {
+        background: #f7f7f8 !important; /* stylelint-disable-line declaration-no-important */
+        box-shadow: 0 0 0 1px rgb(15 23 42 / 5%), 0 14px 34px rgb(15 23 42 / 10%) !important; /* stylelint-disable-line declaration-no-important */
+    }
+
+    #responseform {
+        position: relative;
+        background: #f7f7f8 !important; /* stylelint-disable-line declaration-no-important */
+
+        // The band.
+        &::before {
+            @include salek-amber-band;
+            border-bottom: 1px solid #e0a04a !important; /* stylelint-disable-line declaration-no-important */
+        }
+
+        // The pills: type, version, ID number.
+        > [class~="d-flex"] > H2:first-child,
+        > [class~="d-flex"] > H3,
+        > [class~="d-flex"] > [class~="bg-primary"] {
+            border: 1px solid rgb(110 60 0 / 35%) !important; /* stylelint-disable-line declaration-no-important */
+            background: #fff !important; /* stylelint-disable-line declaration-no-important */
+            box-shadow: 0 1px 3px rgb(90 45 0 / 25%) !important; /* stylelint-disable-line declaration-no-important */
+            color: #1e3a8a !important; /* stylelint-disable-line declaration-no-important */
+            font-weight: 600 !important; /* stylelint-disable-line declaration-no-important */
+        }
+
+        > [class~="d-flex"] > H3 .badge,
+        > [class~="d-flex"] .salek-qtype-name {
+            background: transparent !important; /* stylelint-disable-line declaration-no-important */
+            color: #1e3a8a !important; /* stylelint-disable-line declaration-no-important */
+        }
+
+        > [class~="d-flex"] > H3 span.badge[class~="bg-primary"] {
+            padding: 0 !important; /* stylelint-disable-line declaration-no-important */
+            border: 0 !important; /* stylelint-disable-line declaration-no-important */
+            outline: 0 !important; /* stylelint-disable-line declaration-no-important */
+            background: transparent !important; /* stylelint-disable-line declaration-no-important */
+            box-shadow: none !important; /* stylelint-disable-line declaration-no-important */
+            color: #1e3a8a !important; /* stylelint-disable-line declaration-no-important */
+            text-decoration: none !important; /* stylelint-disable-line declaration-no-important */
+        }
+
+        // The name.
+        > [class~="d-flex"] > H2 + H2 {
+            background: transparent !important; /* stylelint-disable-line declaration-no-important */
+            box-shadow: none !important; /* stylelint-disable-line declaration-no-important */
+            color: #231300 !important; /* stylelint-disable-line declaration-no-important */
+            font-weight: 800 !important; /* stylelint-disable-line declaration-no-important */
+            text-shadow: 0 1px 0 rgb(255 255 255 / 35%);
+        }
+    }
+
+    // "Close preview": the round × at the band's corner, a white pill as the others.
+    #previewcontrols a[class~="btn"][class~="btn-secondary"] {
+        border: 1px solid rgb(110 60 0 / 35%) !important; /* stylelint-disable-line declaration-no-important */
+        background: #fff !important; /* stylelint-disable-line declaration-no-important */
+        box-shadow: 0 1px 3px rgb(90 45 0 / 25%) !important; /* stylelint-disable-line declaration-no-important */
+        color: #1e3a8a !important; /* stylelint-disable-line declaration-no-important */
+    }
+
+    @include salek-amber-question;
+
+    // The controls ("Start again"…). (Not "Close preview", an input here: its × is its background.)
+    #previewcontrols {
+        border-bottom: 1px solid #e5e7eb !important; /* stylelint-disable-line declaration-no-important */
+        background: #fff !important; /* stylelint-disable-line declaration-no-important */
+
+        // (Their colour and weight the page's own: the words in the ink colour, "Submit and
+        // finish" bold in the brand colour.)
+        [class~="btn"]:not(a):not(#close-previewquestion-page) {
+            border: 0 !important; /* stylelint-disable-line declaration-no-important */
+            background: transparent !important; /* stylelint-disable-line declaration-no-important */
+            box-shadow: none !important; /* stylelint-disable-line declaration-no-important */
+
+            // (The page's soft background under the mouse, salek-preview-word-button, kept.)
+            &:hover:not(:disabled) {
+                background: rgba(var(--bs-primary-rgb), .08) !important; /* stylelint-disable-line declaration-no-important */
+            }
+        }
+
+        // "Close preview" (the input): the band's white pill, its × in the pills' blue.
+        > #close-previewquestion-page {
+            border: 1px solid rgb(110 60 0 / 35%) !important; /* stylelint-disable-line declaration-no-important */
+            background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231e3a8a' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E") no-repeat center / 16px 16px !important; /* stylelint-disable-line declaration-no-important */
+            box-shadow: 0 1px 3px rgb(90 45 0 / 25%) !important; /* stylelint-disable-line declaration-no-important */
+
+            &:hover {
+                background-color: #fff7ec !important; /* stylelint-disable-line declaration-no-important */
+            }
+        }
+    }
+
+    // The boxes under the question.
+    #region-main fieldset.collapsible,
+    #region-main #techinfo {
+        border: 1px solid #dfe3ea !important; /* stylelint-disable-line declaration-no-important */
+        border-radius: 14px !important; /* stylelint-disable-line declaration-no-important */
+        background: #fff !important; /* stylelint-disable-line declaration-no-important */
+        box-shadow: none !important; /* stylelint-disable-line declaration-no-important */
+    }
+
+    // Phones: the pills on the line of "Close preview" (as on wider screens; a place kept for it at
+    // that line's end), the ID number's pill 6px under them; no space between the form's other
+    // parts (Moodle's 6px between them showed the grey ground as a strip under the band and between
+    // the feedback's dotted line and the controls).
+    @include media-breakpoint-down(md) {
+        #responseform {
+            row-gap: 0;
+
+            > [class~="d-flex"] > H2:first-child,
+            > [class~="d-flex"] > H3 {
+                margin-top: 22px !important; /* stylelint-disable-line declaration-no-important */ // (The 36px × at 16px: their middles at 34px.)
+            }
+
+            > [class~="d-flex"] > H3 {
+                margin-inline-end: 44px !important; /* stylelint-disable-line declaration-no-important */
+            }
+
+            > [class~="d-flex"] > [class~="bg-primary"] {
+                margin-top: 6px !important; /* stylelint-disable-line declaration-no-important */
+            }
+        }
+    }
+
+    #region-main a:not([class~="btn"]) {
+        color: #1e40af !important; /* stylelint-disable-line declaration-no-important */
+    }
+
+    // (The boxes' titles all in one colour: "Comments" and "Technical information" are links, the
+    // others not.)
+    #region-main a[aria-controls="commentcollapse"],
+    #region-main #techinfo_caption > a {
+        color: #0f172a !important; /* stylelint-disable-line declaration-no-important */
+    }
+}
+

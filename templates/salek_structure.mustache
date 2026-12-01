@@ -253,7 +253,10 @@
             [':has(.activity-altcontent h5)', 'label-h5']
         ]],
         ['.collapsable-section', [[':has(> .d-flex [aria-expanded="true"])', 'expanded-row']]],
-        ['.que', [[':has(.questionflag, .editquestion, .im-controls)', 'que-tools']]],
+        ['.que', [
+            [':has(.questionflag, .editquestion, .im-controls)', 'que-tools'],
+            [':has(> .content > .outcome:last-child)', 'outcome-last']
+        ]],
         ['.questionflag', [[':has(img.questionflagimage[src*="/i/flagged"])', 'flagged']]],
         ['#theme_boost-drawers-blocks', [[':has(#mod_quiz_navblock, .block_book_toc)', 'nav-block']]],
         ['table.salek-quiz-summary', [[':has(.salek-qs-grade, [class*="salek-qs-marks"])', 'qs-grade']]],
