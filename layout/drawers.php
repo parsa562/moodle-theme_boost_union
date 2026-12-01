@@ -225,8 +225,10 @@ $isquestionbank = $PAGE->cm && $PAGE->cm->modname === 'qbank';
 $PAGE->requires->js_call_amd('theme_boost_union/questionbankscroll', 'init');
 
 // Question bank filters: the number of questions of a chosen category as a badge in its chip.
+// The page as it was while Moodle loads the questions again (a sort, a page, the filters).
 if ($isquestionbank) {
     $PAGE->requires->js_call_amd('theme_boost_union/questionbankchips', 'init');
+    $PAGE->requires->js_call_amd('theme_boost_union/questionbankreload', 'init');
 }
 
 // Managing course categories and courses: labels for the dropdowns of its bulk actions.
