@@ -90,6 +90,12 @@ $salek-badge-scope: ':where(#region-main, #page-header, .modal-dialog)';
     font-weight: 600;
     line-height: 1.4;
     vertical-align: middle;
+
+    // (The ones Moodle hides stay hidden: an unread count of 0 showed as "0" or an empty pill.)
+    &[class~="hidden"],
+    &[hidden] {
+        display: none;
+    }
 }
 
 @each $name, $bg, $fg, $line in (
