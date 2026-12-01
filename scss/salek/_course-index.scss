@@ -59,14 +59,37 @@
         padding-bottom: 0;
     }
 
-    // Open section: tinted title in the brand colour (the chevron or the section says it is open).
-    > .courseindex-section[aria-expanded="true"] > .courseindex-section-title,
-    > .courseindex-section > .courseindex-section-title#{salek-has(open-chevron, 0, 2, 0)} {
-        background-color: $ci-open;
-        color: var(--bs-primary);
+    // Open section: tinted title in the brand colour. Drawn by the arrow itself (open: Bootstrap's
+    // aria-expanded="true" on it), so the tint always says what the arrow says: the tint a layer
+    // under the row from the arrow (the row the arrow's frame), the name after the arrow blue.
+    // (It went by the section's own aria-expanded, which Moodle sets about a second after the
+    // arrow, with a class from the structure check for that second: now and then both missed and
+    // an open section's row stayed plain.)
+    > .courseindex-section > .courseindex-section-title {
+        position: relative;
+        isolation: isolate; // (The tint layer under the row's content, above its own hover colour.)
 
-        .courseindex-chevron {
+        > .courseindex-chevron {
+            position: static;
+        }
+
+        > .courseindex-chevron[aria-expanded="true"] {
             color: var(--bs-primary);
+
+            &::before {
+                content: "";
+                position: absolute;
+                z-index: -1;
+                inset: 0;
+                border-radius: 8px; // (The rows' corners, .courseindex-item above.)
+                // (The tint on the menu's own white, over the row's hover grey: an open row looks
+                // the same pointed at or not, as before.)
+                background: linear-gradient($ci-open, $ci-open), $salek-surface;
+            }
+
+            ~ .courseindex-link {
+                color: var(--bs-primary);
+            }
         }
     }
 
