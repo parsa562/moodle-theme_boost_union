@@ -715,13 +715,15 @@ body:not(.pagelayout-frontpage) #page.drawers #region-main {
 
 /* 12. Native <select> lists: browsers with customisable selects (Chrome and Edge 135+)
        open them like the dropdown lists above; other browsers keep their own list.
-       Like the filter dropdowns, the closed select then fits its current option.
-       Lists inside quiz questions and multi-line selects stay native. */
+       Like the filter dropdowns, the closed select then fits its current option; the lists in
+       questions (the gaps of a cloze, "Select missing words") at least as wide as Moodle's
+       native ones were with their short choices, so a gap keeps its width when one is chosen.
+       Multi-line selects stay native. */
 @supports (appearance: base-select) {
     @include salek-content-scope {
         select.form-select:not([multiple], [size]:not([size="1"])),
         select.custom-select:not([multiple], [size]:not([size="1"])) {
-            &:not(.que select) {
+            & {
                 appearance: base-select;
                 // The text is laid out inside the select: centre it vertically, also in short pills.
                 display: inline-flex;
@@ -772,6 +774,13 @@ body:not(.pagelayout-frontpage) #page.drawers #region-main {
                         color: #94a3b8;
                     }
                 }
+            }
+
+            // (The choice in the middle of the list's height: Moodle's .d-inline-block on them is
+            // !important.)
+            &:is(.que select) {
+                display: inline-flex !important; /* stylelint-disable-line declaration-no-important */
+                min-width: 88px;
             }
         }
     }
