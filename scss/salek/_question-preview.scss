@@ -295,6 +295,14 @@ $salek-preview-row-line: #f0f2f5; // (The rows' lines inside a box: lighter than
     text-align: right;
 }
 
+// Maths in a question (MathJax) at the size of the text around it. MathJax made it 85.5% of the text
+// (matching the height of the Latin x, which our Persian fonts set small): 13px against the
+// text's 15px, a fraction's digits about 10px, hard for children to read. Its sizes are all in em,
+// so the whole formula grows alike.
+.que mjx-container[jax="CHTML"] {
+    font-size: 100% !important; /* stylelint-disable-line declaration-no-important */
+}
+
 #{$salek-preview} {
     // (The popup page has no navbar: no room kept for it.)
     #page {
