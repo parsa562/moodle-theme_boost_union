@@ -245,3 +245,12 @@ body.jsenabled .felement[data-fieldtype="editor"] textarea {
 .tox .tox-promotion {
     display: none;
 }
+
+// The editor header is a grid (menu bar | promotion). Without the promotion, the toolbar TinyMCE
+// uses on touch phones (toolbar_mode "scrolling": a bare .tox-toolbar in the header) took the
+// promotion's column beside the menu bar: the menu became a narrow column, the editor wider than
+// the page and the text area 0px high. The toolbars always take the full row.
+.tox .tox-editor-header > .tox-toolbar,
+.tox .tox-editor-header > .tox-toolbar-overlord {
+    grid-column: 1 / -1;
+}
