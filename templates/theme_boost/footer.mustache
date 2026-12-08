@@ -114,6 +114,17 @@
 }}
 
 <footer id="page-footer" class="footer-popover bg-white">
+    {{! Salek: the phone bottom bar (see classes/output/navigation/salek_bottombar.php). Before the page's
+        scripts (standard_end_of_body_html_endtoken, below): its menu's script looks for it, and when the
+        page came slowly it ran before the bar was there, its error stopping the scripts after it (the
+        question bank's filters and buttons). Fixed at the window's bottom, so its place here shows nowhere. }}
+    {{#bottombar}}
+        <nav class="navbar fixed-bottom navbar-light bg-white navbar-expand boost-union-bottom-menu d-block d-md-none" aria-label="{{#str}}sitemenubar, admin{{/str}}">
+            <div class="bottom-navigation">
+                {{> core/moremenu}}
+            </div>
+        </nav>
+    {{/bottombar}}
     <div data-region="footer-container-popover">
         {{#output.has_communication_links}}
             <button onclick="window.open('{{output.communication_url}}', '_blank', 'noreferrer')" class="btn btn-icon rounded-circle bg-primary text-white btn-footer-communication" aria-label="{{#str}}communicationroomlink, course{{/str}}">
@@ -302,15 +313,6 @@
             {{{ output.debug_footer_html }}}
         </div>
     </div>
-
-    {{! Salek: the phone bottom bar (see classes/output/navigation/salek_bottombar.php). }}
-    {{#bottombar}}
-        <nav class="navbar fixed-bottom navbar-light bg-white navbar-expand boost-union-bottom-menu d-block d-md-none" aria-label="{{#str}}sitemenubar, admin{{/str}}">
-            <div class="bottom-navigation">
-                {{> core/moremenu}}
-            </div>
-        </nav>
-    {{/bottombar}}
 </footer>
 {{#js}}
   {{#footerbutton}}
