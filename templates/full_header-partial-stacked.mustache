@@ -43,8 +43,8 @@
     {{#courseheadershadow}}<div class="bucourseheader-shadow rounded">{{/courseheadershadow}}
     <div id="courseheaderimage" class="d-flex flex-column p-3 {{#showiconsbar}}pt-5{{/showiconsbar}} rounded{{#showcourseprogress}}{{#hasprogress}}{{#progressstyleasbar}}-top border-bottom-0{{/progressstyleasbar}}{{/hasprogress}}{{/showcourseprogress}} {{{courseheadercanvasclasses}}} {{{courseheaderborderclasses}}} {{{courseheadertitlehorizontalclass}}} {{{courseheadertitleverticalclass}}} {{#courseheaderbackgroundexplicit}}title-background-explicit{{/courseheaderbackgroundexplicit}} {{courseheaderbackgroundclass}}"
             style="{{#courseheaderimageurl}}background-image: url('{{{courseheaderimageurl}}}');{{/courseheaderimageurl}}
-                {{#courseheaderheight}}min-height: {{{.}}};{{/courseheaderheight}}
-                {{#courseheaderimageposition}}background-position: {{{.}}};{{/courseheaderimageposition}}
+                {{#courseheaderheight}}min-height: {{.}};{{/courseheaderheight}}
+                {{#courseheaderimageposition}}background-position: {{.}};{{/courseheaderimageposition}}
                 {{#courseheadergradient}}--bu-gradient-rgb: {{courseheadergradientrgb}};
                     --bu-gradient-opacity: {{courseheadergradientopacity}};
                     --bu-gradient-opacity25: {{courseheadergradientopacity25}};

@@ -4,6 +4,44 @@ moodle-theme_boost_union
 Changes
 -------
 
+### v5.3-r5
+
+* 2026-12-04 - Upstream change: Adopt changes from MDL-90119 to stop the arrow keys from sliding through all submenus of the user menu, as the user menu carousel still used Bootstrap 4 data attributes which are ignored by Bootstrap 5. The arrow keys open a submenu and return to the parent menu now, on all levels of the smart menus in the user menu and on the third level of the smart menus in the main navigation and the menu bar, and the focus returns to the link which opened the submenu, resolves #1440.
+* 2026-12-04 - Release: Raise the required Moodle core version to 5.3.2 as the upstream changes from MDL-90101 and MDL-90206 which were adopted in v5.3-r3 rely on Moodle 5.3.2, resolves #1486.
+* 2026-12-02 - Bugfix: The title and aria-label of the icon of a smart menu item showed the placeholders of the item title unreplaced, resolves #1463.
+* 2026-12-02 - Bugfix: The activity icon in the course index did not get any color for activities which were completed with a passing grade if the completion indication was configured to be shown as icon color.
+* 2026-12-02 - Bugfix: The activity icon in the course index kept the color of its previous completion state until the next page load if the completion indication was configured to be shown as icon color and an activity was set back to incomplete.
+* 2026-12-02 - Bugfix: The 'Collapse all / Expand all' control in the course index did not work if the course contained an (empty) subsection and the completion indication was configured to be shown at the end of the line or as icon color, resolves #998
+* 2026-11-29 - Bugfix: Smart menu items of type 'Dynamic courses' listed the site home course (named like the site) as a course if it matched the configured conditions (e.g. with the date range 'Present'), resolves #958
+* 2026-11-29 - Bugfix: Keep the focus outline of the menu help icon of the smart menus in the main navigation and in the menu bar fully visible, as the carousel within the smart menu dropdowns cut off its top otherwise, resolves #963.
+
+### v5.3-r4
+
+* 2026-11-24 - Tests: Add Behat scenarios which verify that the big Moodle core icons are shrunk to the normal icon size within smart menu items in all locations, helps to resolve #938.
+* 2026-11-24 - Bugfix: The breadcrumb on the section page of an empty general section ended with the name of the first section after the general section (or did not contain any section at all) and the breadcrumb on the section page of a subsection did not end with the subsection due to a navigation glitch in Moodle core (MDL-90146), Boost Union works around this glitch now, resolves #704
+* 2026-11-24 - Bugfix: Breadcrumb items without a link were not removed from the breadcrumb as it is done in Boost core, resulting in orphaned items like 'Course administration' or 'Grade administration' on course subpages, resolves #704
+* 2026-11-24 - Bugfix: The last breadcrumb item on course subpages remained a link if the category breadcrumbs were enabled, now it is only kept as a link if it is a category item (on the course main page), resolves #704
+* 2026-11-24 - Improvement: Reduce the deviations of the breadcrumb code from Boost core by creating the category breadcrumb items as real breadcrumb nodes and reusing the Boost core helper functions, relates to #704
+* 2026-11-24 - Bugfix: Store the default of the info banner start and end time settings, as these settings were considered as new settings and their defaults were applied again on each and every upgrade otherwise. Unset start and end times are consistently stored as 0 now, resolves #1481.
+* 2026-11-24 - Upstream change: Adopt changes from Moodle core in MDL-90207 and remove the workaround which applied the configured link color in the dark color mode, as Moodle core derives the link colors of the dark color mode from the link color itself now, resolves #1451.
+* 2026-11-24 - Improvement: Use the same tertiary navigation style in settings as activities (forum, feedback, lesson, assign, question bank) do.
+* 2026-11-22 - Improvement: Check the installed plugin version instead of asking the database manager if the smart menu and SCSS snippets tables exist already, as this triggered an additional database query on every page request on sites without smart menus, resolves #1492.
+* 2026-11-22 - Bugfix: Escape the SCSS code in the snippet details modal, as the author's email address in the header comment was interpreted as HTML and not shown otherwise. As a precaution, the snippet metadata on the SCSS snippets overview page and in the modal is escaped as well. Resolves #1491
+
+### v5.3-r3
+
+* 2026-11-20 - Cleanup: Remove the unused file serving of the 'snippets' file area from theme_boost_union_pluginfile(), as uploaded SCSS snippets are stored in and served from the 'uploadedsnippets' file area.
+* 2026-11-20 - Improvement: Unlock the session before serving the logo, favicon and other theme setting files as well as the flavour logo and favicon files, as parallel requests of the same user were blocked during the file serving otherwise.
+* 2026-11-20 - Cleanup: Remove the unused function coursesettings::get_course_filearea_names().
+* 2026-11-20 - Security: Only serve dedicated course header images to users who are allowed to access the particular course, as the images were served to everybody including non-logged-in users otherwise (missing authorization).
+* 2026-11-20 - Security: Only restore course-specific settings and the course header image from a course backup if the user who runs the restore has the capability to override these settings in the target course, as a user could set course-specific settings by restoring a course backup which he was not allowed to set in the course settings form otherwise.
+* 2026-11-20 - Security: Only restore and apply course-specific setting values which are an existing option of the particular setting and escape the course header height and image position in the course header templates, as a crafted course backup file could inject arbitrary HTML attributes into the course header otherwise (stored XSS).
+* 2026-11-19 - Security: Only accept referrers which are located on the Moodle site as redirect target of the accessibility support form, as the form redirected to external referrers after it was submitted or cancelled otherwise (open redirect).
+* 2026-11-19 - Improvement: Harden the evaluation of the cookie which preselects the organisation in the internal Shibboleth WAYF on the login page and add Behat tests for the organisation selector.
+* 2026-11-18 - Bugfix: Prevent that rendering the primary-drawer-mobile-child mustache template exceeds the allowed memory size, resolves #874
+* 2026-11-18 - Upstream change: Adopt changes from MDL-90101 and MDL-90206 to show the primary navigation in the drawer below 992px and to keep the page content next to the drawers which are shown at the window edges, resolves #1482.
+               Please note: This change adopts a change from Moodle 5.3.1+ (weekly release) already before 5.3.2 is out as it broke Behat tests in Boost Union. As a result, if you run this Boost Union release on Moodle 5.3.1, on tablets, the normalen main navigation might be shown together with the hamburger menu presentation of the main navigation. We will raise the Moodle core requirement to 5.3.2 as soon as it is released.
+
 ### v5.3-r2
 
 * 2026-11-13 - Upstream change: Adopt changes from MDL-90110 to cache the editor content CSS in MUC when it is served by the flavours stylesheet script.\

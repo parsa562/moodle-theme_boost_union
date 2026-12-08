@@ -27,7 +27,6 @@ namespace theme_boost_union;
 defined('MOODLE_INTERNAL') || die();
 
 use stdClass;
-use xmldb_table;
 use cache;
 use core\output\html_writer;
 use context_course;
@@ -991,8 +990,9 @@ class smartmenu_item {
         $query = (object) [
             'select' => ['c.*'],
             'join' => [],
-            'where' => [],
-            'params' => [],
+            // Never list the site home course, as it is not a real course.
+            'where' => ['c.id <> :siteid'],
+            'params' => ['siteid' => SITEID],
         ];
 
         // Courses from categories.
@@ -1732,6 +1732,10 @@ class smartmenu_item {
 
         global $OUTPUT;
 
+        // Remember the plain title (with the placeholders already replaced by the caller) for the icon's alt text
+        // before it is wrapped into the HTML structure below.
+        $plaintitle = $title;
+
         // Format the title string.
         $title = \html_writer::tag(
             'span',
@@ -1763,7 +1767,13 @@ class smartmenu_item {
             $iconstr = isset($icon[1]) ? $icon[1] : 'moodle';
             $component = isset($icon[0]) ? $icon[0] : '';
             // Render the pix icon.
-            $icon = $OUTPUT->pix_icon($iconstr, $this->item->title, $component);
+            // The alt text is built from the title which was passed to this function and not from the raw title
+            // of the menu item, as placeholders would remain unreplaced in the icon's title and aria-label otherwise.
+            // The HTML entities are decoded after formatting as the icon template escapes the alt text itself.
+            // Otherwise, entities which are already contained in the title (e.g. from the {coursefullname} placeholder
+            // which is replaced by an already formatted string) would be double-escaped.
+            $icontitle = html_entity_decode(format_string($plaintitle), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            $icon = $OUTPUT->pix_icon($iconstr, $icontitle, $component);
 
             switch ($this->item->display) {
                 case self::DISPLAY_SHOWTITLEICON:
@@ -2263,9 +2273,7 @@ class smartmenu_item {
 
         // Check if the menuitems table exists before trying to query it.
         // This prevents errors during upgrades from versions where this table does not exist yet.
-        $dbman = $DB->get_manager();
-        $table = new xmldb_table('theme_boost_union_menuitems');
-        if (!$dbman->table_exists($table)) {
+        if (!smartmenu::tables_exist()) {
             // If table doesn't exist, return empty array.
             return [];
         }

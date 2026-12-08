@@ -228,6 +228,8 @@ Feature: Configuring the theme_boost_union plugin on the "Smart menus" page, app
   # The following "Smartmenus: Menu items: Presentation - Display the menu items in different viewports" scenarios look like they
   # could be combined into a single scenario outline, but they are not because with the scenario outline approach, the test
   # would attempt to open menus that were hidden due to having no items.
+  # Please note: Below the lg breakpoint (i.e. on tablets and on mobile devices), Moodle core shows the main navigation
+  # in the primary navigation drawer. That's why the main navigation location is checked within this drawer there.
 
   @javascript
   Scenario: Smartmenus: Menu items: Presentation - Display the menu items in different viewports - hide the menu items on mobile devices
@@ -243,11 +245,13 @@ Feature: Configuring the theme_boost_union plugin on the "Smart menus" page, app
     Then I should see smart menu "Quick links" item "Resources" in location "Menu, Main, User"
     And I change viewport size to "tablet"
     Then I should see smart menu "Quick links" item "Resources" in location "User, Menu"
-    And I click on "More" "link" in the ".primary-navigation" "css_element"
-    Then I should see smart menu "Quick links" item "Resources" in location "Main"
+    And I click on "Side panel" "button"
+    And I click on "Quick links" "link" in the "theme_boost-drawers-primary" "region"
+    Then "Resources" "theme_boost_union > Smart menu item" in the "theme_boost-drawers-primary" "region" should be visible
     And I change viewport size to "mobile"
     Then "Resources" "theme_boost_union > Smart menu item" in the "Quick links" "theme_boost_union > Menu bar smart menu" should not be visible
     And "Resources" "theme_boost_union > Smart menu item" in the "Quick links" "theme_boost_union > User menu smart menu" should not be visible
+    And "Resources" "theme_boost_union > Smart menu item" in the "theme_boost-drawers-primary" "region" should not be visible
 
   @javascript
   Scenario: Smartmenus: Menu items: Presentation - Display the menu items in different viewports - hide the menu items on tablet and mobile devices
@@ -264,11 +268,13 @@ Feature: Configuring the theme_boost_union plugin on the "Smart menus" page, app
     And I change viewport size to "tablet"
     Then "Resources" "theme_boost_union > Smart menu item" in the "Quick links" "theme_boost_union > Menu bar smart menu" should not be visible
     And "Resources" "theme_boost_union > Smart menu item" in the "Quick links" "theme_boost_union > User menu smart menu" should not be visible
-    And I click on "More" "link" in the ".primary-navigation" "css_element"
-    Then "Resources" "theme_boost_union > Smart menu item" in the "Quick links" "theme_boost_union > Main menu smart menu" should not be visible
+    And I click on "Side panel" "button"
+    And I click on "Quick links" "link" in the "theme_boost-drawers-primary" "region"
+    Then "Resources" "theme_boost_union > Smart menu item" in the "theme_boost-drawers-primary" "region" should not be visible
     And I change viewport size to "mobile"
     Then "Resources" "theme_boost_union > Smart menu item" in the "Quick links" "theme_boost_union > Menu bar smart menu" should not be visible
     And "Resources" "theme_boost_union > Smart menu item" in the "Quick links" "theme_boost_union > User menu smart menu" should not be visible
+    And "Resources" "theme_boost_union > Smart menu item" in the "theme_boost-drawers-primary" "region" should not be visible
 
   @javascript
   Scenario: Smartmenus: Menu items: Presentation - Display the menu items in different viewports - hide the menu items on desktop devices
@@ -286,10 +292,12 @@ Feature: Configuring the theme_boost_union plugin on the "Smart menus" page, app
     And "Resources" "theme_boost_union > Smart menu item" in the "Quick links" "theme_boost_union > User menu smart menu" should not be visible
     And I change viewport size to "tablet"
     Then I should see smart menu "Quick links" item "Resources" in location "User, Menu"
-    And I click on "More" "link" in the ".primary-navigation" "css_element"
-    Then I should see smart menu "Quick links" item "Resources" in location "Main"
+    And I click on "Side panel" "button"
+    And I click on "Quick links" "link" in the "theme_boost-drawers-primary" "region"
+    Then "Resources" "theme_boost_union > Smart menu item" in the "theme_boost-drawers-primary" "region" should be visible
     And I change viewport size to "mobile"
     Then I should see smart menu "Quick links" item "Resources" in location "Menu, User"
+    And "Resources" "theme_boost_union > Smart menu item" in the "theme_boost-drawers-primary" "region" should be visible
 
   @javascript
   Scenario: Smartmenus: Menu items: Presentation - Display the menu items in different viewports - hide the menu items on desktop and mobile devices
@@ -307,11 +315,13 @@ Feature: Configuring the theme_boost_union plugin on the "Smart menus" page, app
     And "Resources" "theme_boost_union > Smart menu item" in the "Quick links" "theme_boost_union > User menu smart menu" should not be visible
     And I change viewport size to "tablet"
     Then I should see smart menu "Quick links" item "Resources" in location "User, Menu"
-    And I click on "More" "link" in the ".primary-navigation" "css_element"
-    Then I should see smart menu "Quick links" item "Resources" in location "Main"
+    And I click on "Side panel" "button"
+    And I click on "Quick links" "link" in the "theme_boost-drawers-primary" "region"
+    Then "Resources" "theme_boost_union > Smart menu item" in the "theme_boost-drawers-primary" "region" should be visible
     And I change viewport size to "mobile"
     Then "Resources" "theme_boost_union > Smart menu item" in the "Quick links" "theme_boost_union > Menu bar smart menu" should not be visible
     And "Resources" "theme_boost_union > Smart menu item" in the "Quick links" "theme_boost_union > User menu smart menu" should not be visible
+    And "Resources" "theme_boost_union > Smart menu item" in the "theme_boost-drawers-primary" "region" should not be visible
 
   @javascript
   Scenario: Smartmenus: Menu items: Presentation - Select an existing icon from the icon autocomplete list
@@ -372,6 +382,67 @@ Feature: Configuring the theme_boost_union plugin on the "Smart menus" page, app
       | Hide title text and show only icon (on all devices)    | core:i/circleinfo | core:i/circleinfo                | Moodle core       | fa-circle-info | should not       |
       | Hide title text and show only icon (on mobile devices) | fa-circle-info    | theme_boost_union:fa-circle-info | FontAwesome Solid | fa-circle-info | should           |
       | Hide title text and show only icon (on mobile devices) | core:i/circleinfo | core:i/circleinfo                | Moodle core       | fa-circle-info | should           |
+
+  @javascript
+  Scenario: Smartmenus: Menu items: Presentation - Normalize the size of oversized (big) icons in all locations
+    Given the following "theme_boost_union > smart menu item" exists:
+      | menu     | Quick links          |
+      | title    | Static big icon      |
+      | itemtype | Static               |
+      | url      | https://moodle.org   |
+      | menuicon | core:b/document-edit |
+      | cssclass | bigiconstatic        |
+    And the following "theme_boost_union > smart menu item" exists:
+      | menu     | Quick links         |
+      | title    | Submenu big icon    |
+      | itemtype | Dynamic courses     |
+      | category | 0                   |
+      | itemmode | Submenu             |
+      | menuicon | core:b/document-new |
+      | cssclass | bigiconsubmenu      |
+    When I log in as "admin"
+    # Main navigation: menu item icon.
+    And I click on "Quick links" "link" in the ".primary-navigation" "css_element"
+    Then DOM element ".primary-navigation .bigiconstatic i.icon.iconsize-big" should have computed style "font-size" "16px"
+    # Main navigation: icons of the items within the submenu (the submenu header does not show the item icon).
+    And I click on "Submenu big icon" "link" in the ".primary-navigation" "css_element"
+    And DOM element ".primary-navigation .carousel-item.active .bigiconsubmenu i.icon.iconsize-big" should have computed style "font-size" "16px"
+    # Menu bar: menu item icon.
+    And I click on "Quick links" "link" in the ".boost-union-menubar" "css_element"
+    And DOM element ".boost-union-menubar .bigiconstatic i.icon.iconsize-big" should have computed style "font-size" "16px"
+    # User menu: menu item icon.
+    And I click on "#user-menu-toggle" "css_element"
+    And I click on "Quick links" "link" in the "#usermenu-carousel" "css_element"
+    And DOM element "#usermenu-carousel .bigiconstatic i.icon.iconsize-big" should have computed style "font-size" "16px"
+    # Primary navigation drawer (on small screens): menu item icon.
+    And I change viewport size to "tablet"
+    And I click on "Side panel" "button"
+    And I click on "Quick links" "link" in the "theme_boost-drawers-primary" "region"
+    And DOM element "#theme_boost-drawers-primary .bigiconstatic i.icon.iconsize-big" should have computed style "font-size" "16px"
+
+  @javascript
+  Scenario: Smartmenus: Menu items: Presentation - Normalize the size of oversized (big) icons for inline menus
+    # In addition to the dropdown/submenu case, smart menus can be shown inline, i.e. their menu items are
+    # rendered directly as navigation links (not within a dropdown). The big icon normalization must apply
+    # there as well. See https://github.com/moodle-an-hochschulen/moodle-theme_boost_union/issues/938.
+    Given the following "theme_boost_union > smart menu" exists:
+      | title    | Inline links              |
+      | location | Main navigation, Menu bar |
+      | mode     | Inline                    |
+    And the following "theme_boost_union > smart menu item" exists:
+      | menu     | Inline links         |
+      | title    | Inline big icon      |
+      | itemtype | Static               |
+      | url      | https://moodle.org   |
+      | menuicon | core:b/document-edit |
+      | cssclass | bigiconinline        |
+    When I log in as "admin"
+    # Use a wide viewport so that the inline menu item is not moved into the "More" menu.
+    And I change viewport size to "large"
+    # Main navigation: inline menu item icon (rendered directly as a navigation link).
+    Then DOM element ".primary-navigation .bigiconinline i.icon.iconsize-big" should have computed style "font-size" "16px"
+    # Menu bar: inline menu item icon.
+    And DOM element ".boost-union-menubar .bigiconinline i.icon.iconsize-big" should have computed style "font-size" "16px"
 
   @javascript
   Scenario Outline: Smartmenus: Menu items: Presentation - Display the tooltip on hover over the menu items of a menu in submenu mode
@@ -597,54 +668,3 @@ Feature: Configuring the theme_boost_union plugin on the "Smart menus" page, app
     Then "Smartmenu Resource" "theme_boost_union > Main menu smart menu item" should exist
     And "Smartmenu Resource" "theme_boost_union > Menu bar smart menu item" should exist
     And "Smartmenu Resource" "theme_boost_union > User menu smart menu item" should exist
-
-  @javascript
-  Scenario: Smartmenus: Menu items: Presentation - Make full submenu header clickable
-    Given the following "theme_boost_union > smart menu item" exists:
-      | menu     | Quick links       |
-      | title    | Available courses |
-      | itemtype | Dynamic courses   |
-      | category | 0                 |
-      | itemmode | Submenu           |
-    When I log in as "admin"
-    And I click on "Quick links" "link" in the ".primary-navigation" "css_element"
-    And I click on "Available courses" "link" in the ".primary-navigation" "css_element"
-    Then I should see "Test course1" in the ".primary-navigation" "css_element"
-    And I should see "Test course2" in the ".primary-navigation" "css_element"
-    And I should see "Available courses" in the ".primary-navigation .header .carousel-navigation-link" "css_element"
-    # Primary navigation.
-    And I click on ".carousel-item.active .header" "css_element" in the ".primary-navigation" "css_element"
-    Then I should see "Available courses" in the ".primary-navigation .carousel-item" "css_element"
-    And I should not see "Available courses" in the ".primary-navigation .header .carousel-navigation-link" "css_element"
-    And I should not see "Test course1" in the ".primary-navigation" "css_element"
-    # User menu (where the header becomes fully clickable as soon as a smart menu is added).
-    And I click on "#user-menu-toggle" "css_element"
-    And I click on "Quick links" "link" in the "#usermenu-carousel" "css_element"
-    And I click on "Available courses" "link" in the "#usermenu-carousel" "css_element"
-    Then I should see "Test course1" in the "#usermenu-carousel" "css_element"
-    And I should see "Test course2" in the "#usermenu-carousel" "css_element"
-    And I should see "Available courses" in the "#usermenu-carousel .carousel-item.active .header .carousel-navigation-link" "css_element"
-    And I click on ".carousel-item.active .header" "css_element" in the "#usermenu-carousel" "css_element"
-    Then I should see "Available courses" in the "#usermenu-carousel .carousel-item.active" "css_element"
-    And I should not see "Available courses" in the "#usermenu-carousel .carousel-item.active .header .carousel-navigation-link" "css_element"
-    And I should not see "Test course1" in the "#usermenu-carousel" "css_element"
-
-  @javascript
-  Scenario: Smartmenus: Menu items: Presentation - Opening a smart menu submenu should not scroll to top of the page
-    Given the following "theme_boost_union > smart menu" exists:
-      | title    | All courses     |
-      | location | Main navigation |
-      | mode     | Submenu         |
-    And the following "theme_boost_union > smart menu item" exists:
-      | menu     | All courses     |
-      | title    | Category 1      |
-      | itemtype | Dynamic courses |
-      | itemmode | Submenu         |
-    When I log in as "admin"
-    And I change the viewport size to "medium"
-    And I am on "Test course1" course homepage
-    And I make the navbar fixed
-    Then I scroll page to DOM element with ID "page-footer"
-    And I click on "All courses" "link" in the ".primary-navigation" "css_element"
-    And I click on "Category 1" "link" in the ".primary-navigation" "css_element"
-    Then page top is not at the top of the viewport

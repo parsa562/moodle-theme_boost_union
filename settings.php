@@ -174,9 +174,7 @@ if ($hassiteconfig || has_capability('theme/boost_union:configure', context_syst
         require_once($CFG->dirroot . '/course/lib.php');
 
         // Prepare options array for select settings.
-        // Due to MDL-58376, we will use binary select settings instead of checkbox settings throughout this theme.
-        $yesnooption = [THEME_BOOST_UNION_SETTING_SELECT_YES => get_string('yes'),
-                THEME_BOOST_UNION_SETTING_SELECT_NO => get_string('no'), ];
+        $yesnooption = theme_boost_union_get_yesno_options();
 
         // Prepare regular expression for checking if the value is a percent number (from 0% to 100%) or a pixel number
         // (with 3 or 4 digits) or a viewport width number (from 0 to 100).
@@ -982,7 +980,7 @@ if ($hassiteconfig || has_capability('theme/boost_union:configure', context_syst
                 get_string('modiconsfileshowto', 'theme_boost_union', null, true) . '<br /><br />' .
                 get_string('modiconsfilestech', 'theme_boost_union', null, true);
         // Use our enhanced implementation of admin_setting_configstoredfile to circumvent MDL-59082.
-        // This can be changed back to admin_setting_configstoredfile as soon as MDL-59082 is fixed.
+        // MDL-59082 was closed in Moodle core without a fix, so this implementation has to stay.
         $setting = new admin_setting_configstoredfilealwayscallback(
             $name,
             $title,
@@ -4088,7 +4086,7 @@ if ($hassiteconfig || has_capability('theme/boost_union:configure', context_syst
         $description .= '<br />';
         $description .= get_string('touchiconfilesios_note', 'theme_boost_union', null, true);
         // Use our enhanced implementation of admin_setting_configstoredfile to circumvent MDL-59082.
-        // This can be changed back to admin_setting_configstoredfile as soon as MDL-59082 is fixed.
+        // MDL-59082 was closed in Moodle core without a fix, so this implementation has to stay.
         $setting = new admin_setting_configstoredfilealwayscallback(
             $name,
             $title,
@@ -5524,7 +5522,7 @@ if ($hassiteconfig || has_capability('theme/boost_union:configure', context_syst
             $name = 'theme_boost_union/infobanner' . $i . 'start';
             $title = get_string('infobannerstartsetting', 'theme_boost_union', ['no' => $i], true);
             $description = get_string('infobannerstartsetting_desc', 'theme_boost_union', ['no' => $i], true);
-            $setting = new admin_setting_configdatetime($name, $title, $description, '');
+            $setting = new admin_setting_configdatetime($name, $title, $description, 0);
             $tab->add($setting);
             $page->hide_if(
                 'theme_boost_union/infobanner' . $i . 'start',
@@ -5543,7 +5541,7 @@ if ($hassiteconfig || has_capability('theme/boost_union:configure', context_syst
             $name = 'theme_boost_union/infobanner' . $i . 'end';
             $title = get_string('infobannerendsetting', 'theme_boost_union', ['no' => $i], true);
             $description = get_string('infobannerendsetting_desc', 'theme_boost_union', ['no' => $i], true);
-            $setting = new admin_setting_configdatetime($name, $title, $description, '');
+            $setting = new admin_setting_configdatetime($name, $title, $description, 0);
             $setting->set_not_before(
                 'infobanner' . $i . 'start',
                 get_string('infobannerendsetting_beforestart', 'theme_boost_union', ['no' => $i], true),
