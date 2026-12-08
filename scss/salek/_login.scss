@@ -1045,6 +1045,15 @@
         text-align: center !important;
     }
 
+    /* Boost Union's 5.3 template puts each provider's button in a box of its own: that box across
+       the card, so the button's 82% is of the card (the centred box shrank to the button's text,
+       and "Salek Academy MS 365" wrapped onto two lines in a narrow button). */
+    body.pagelayout-login .login-identityproviders > .login-identityprovider {
+        display: flex !important;
+        justify-content: center !important;
+        width: 100% !important;
+    }
+
     body.pagelayout-login .login-identityproviders .login-heading {
         margin-top: 0 !important;
         margin-bottom: 14px !important;

@@ -559,6 +559,38 @@ body#page-admin-search #region-main#{salek-has(link-tab, 0, 2, 0)} {
     }
 }
 
+// A message above the tabs' content (Moodle's "site not registered" warning, shown only on a public
+// site, so never on the local one; "Changes saved" and the like): out of the sheet, a box of its own
+// across the sheet's width above it, as far from it as the sheet is from the tab bar; the sheet
+// then starts with the tabs' content, the first group's band at its top with its corners (Moodle
+// put the message inside the sheet: it touched the sheet's top edge, and the band's corners stood
+// in the sheet's middle). .salek-has-main-alert: templates/salek_structure.mustache.
+/* stylelint-disable declaration-no-important */
+body#page-admin-search #region-main#{salek-has(link-tab, 0, 2, 0)}#{salek-has(main-alert, 0, 2, 1)} {
+    --salek-alert-side: 24px;
+    background: transparent !important;
+    box-shadow: none !important;
+
+    @include media-breakpoint-down(md) {
+        --salek-alert-side: 16px;
+    }
+
+    // (The page's content has the sheet's inset at its sides: the message and the new sheet as
+    // wide as the sheet was.)
+    div[role="main"] > [class~="alert"] {
+        margin: 0 calc(-1 * var(--salek-alert-side)) 16px !important;
+    }
+
+    div[role="main"] > [class~="alert"] ~ .tab-content {
+        margin: 0 calc(-1 * var(--salek-alert-side)) !important;
+        padding-inline: var(--salek-alert-side);
+        border-radius: $salek-card-radius;
+        background-color: $salek-surface;
+        box-shadow: $salek-card-shadow;
+    }
+}
+/* stylelint-enable declaration-no-important */
+
 // Course administration (course/admin.php; found by its tab, Moodle gives the page the id
 // "page-r"): its tabs a small switch at the end of the title's row, the chosen one in the brand
 // colour (Moodle: a tab bar of its own under the title); on phones under the title, as wide as
@@ -683,13 +715,15 @@ body:not(.pagelayout-frontpage) #page.drawers #region-main {
 
 /* 12. Native <select> lists: browsers with customisable selects (Chrome and Edge 135+)
        open them like the dropdown lists above; other browsers keep their own list.
-       Like the filter dropdowns, the closed select then fits its current option.
-       Lists inside quiz questions and multi-line selects stay native. */
+       Like the filter dropdowns, the closed select then fits its current option; the lists in
+       questions (the gaps of a cloze, "Select missing words") at least as wide as Moodle's
+       native ones were with their short choices, so a gap keeps its width when one is chosen.
+       Multi-line selects stay native. */
 @supports (appearance: base-select) {
     @include salek-content-scope {
         select.form-select:not([multiple], [size]:not([size="1"])),
         select.custom-select:not([multiple], [size]:not([size="1"])) {
-            &:not(.que select) {
+            & {
                 appearance: base-select;
                 // The text is laid out inside the select: centre it vertically, also in short pills.
                 display: inline-flex;
@@ -740,6 +774,13 @@ body:not(.pagelayout-frontpage) #page.drawers #region-main {
                         color: #94a3b8;
                     }
                 }
+            }
+
+            // (The choice in the middle of the list's height: Moodle's .d-inline-block on them is
+            // !important.)
+            &:is(.que select) {
+                display: inline-flex !important; /* stylelint-disable-line declaration-no-important */
+                min-width: 88px;
             }
         }
     }

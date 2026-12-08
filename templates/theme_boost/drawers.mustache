@@ -330,10 +330,14 @@
             </div>
         {{/regions.footer.hasblocks}}
 
+        {{! Salek: what Moodle adds after the main region (the message drawer) before the footer, as in
+            columns2: the footer holds the page's scripts, and the drawer's script looks for the drawer;
+            when the page came slowly it ran before the drawer was there and the drawer did not work.
+            The drawer is fixed on the window, so its place shows nowhere. }}
+        {{{ output.standard_after_main_region_html }}}
         {{> theme_boost/footer }}
         {{> theme_boost_union/footnote }}
     </div>
-    {{{ output.standard_after_main_region_html }}}
 </div>
 
 </body>

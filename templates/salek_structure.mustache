@@ -169,7 +169,8 @@
         ['#region-main', [
             [':has(.tab-pane[id^="link"])', 'link-tab'],
             [':has(> div[role="main"] > .tab-content > .tab-pane[id^="link"])', 'link-tabs'],
-            [':has(> div[role="main"] > .container-fluid > div > ul.list-unstyled[class~="ms-0"])', 'link-list']
+            [':has(> div[role="main"] > .container-fluid > div > ul.list-unstyled[class~="ms-0"])', 'link-list'],
+            [':has(> div[role="main"] > .alert)', 'main-alert']
         ]],
         ['div[role="main"] > *', [[':has(> div > ul.list-unstyled[class~="ms-0"])', 'ms0-list']]],
         ['.tab-pane[id^="link"] > * > .row', [[':has(ul.list-unstyled > li)', 'list-items']]],

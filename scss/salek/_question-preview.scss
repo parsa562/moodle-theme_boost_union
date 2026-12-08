@@ -295,6 +295,14 @@ $salek-preview-row-line: #f0f2f5; // (The rows' lines inside a box: lighter than
     text-align: right;
 }
 
+// Maths in a question (MathJax) at the size of the text around it. MathJax made it 85.5% of the text
+// (matching the height of the Latin x, which our Persian fonts set small): 13px against the
+// text's 15px, a fraction's digits about 10px, hard for children to read. Its sizes are all in em,
+// so the whole formula grows alike.
+.que mjx-container[jax="CHTML"] {
+    font-size: 100% !important; /* stylelint-disable-line declaration-no-important */
+}
+
 #{$salek-preview} {
     // (The popup page has no navbar: no room kept for it.)
     #page {
@@ -1159,17 +1167,318 @@ $salek-amber-art-rtl: "%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cdefs%3E%3C
         }
     }
 
+    .que.ordering {
+        .qtext {
+            margin-bottom: 0;
+        }
+
+        .qtext > .ablock {
+            margin-block: 16px 0;
+        }
+
+        // Keep list-item markers for numbered questions. The drag proxy gets the row styles,
+        // but not the in-page list's width or its numbering gutter.
+        .answer .sortablelist.vertical {
+            display: grid;
+            gap: 8px;
+            float: none;
+            max-width: 30rem;
+            margin: 0;
+            padding: 0;
+
+            &:not(.numberingnone) {
+                padding-inline-start: 2.5rem;
+            }
+
+            > li {
+                min-width: 0;
+                margin: 0;
+            }
+        }
+
+        .sortablelist.vertical {
+            border: 0;
+
+            > li {
+                border-radius: 12px;
+            }
+
+            &.active > .sortableitem {
+                border-color: $salek-field-border-hover;
+            }
+
+            .grip {
+                align-items: center;
+                align-self: center;
+                border-radius: $salek-radius-sm;
+                background-color: #fff3dc;
+                color: #854d0e;
+                opacity: 1;
+            }
+
+            [data-itemcontent] {
+                min-width: 0;
+                overflow-wrap: anywhere;
+            }
+
+            button[data-action] {
+                align-self: center;
+                background-color: $salek-soft;
+                color: $salek-text;
+
+                + button {
+                    margin-inline-start: 4px;
+                }
+
+                &:hover {
+                    background-color: $salek-soft-hover;
+                }
+
+                &:focus-visible {
+                    outline: 2px solid var(--bs-primary);
+                    outline-offset: 1px;
+                }
+            }
+        }
+    }
+
+    // The words to drag: as the band's pills (a light-to-amber gradient, a brown hairline, a soft
+    // shadow, rounded). Moodle measures them and sizes their places from them, so their size stays
+    // Moodle's: the same 1px line, no padding or font size of their own.
     .que .draghome,
     .que .drag {
-        border: 1px solid #1f2937 !important; /* stylelint-disable-line declaration-no-important */
-        border-radius: 2px !important; /* stylelint-disable-line declaration-no-important */
-        background: #fde9c4 !important; /* stylelint-disable-line declaration-no-important */
+        border: 1px solid rgb(146 64 14 / 38%) !important; /* stylelint-disable-line declaration-no-important */
+        border-radius: 8px !important; /* stylelint-disable-line declaration-no-important */
+        background: linear-gradient(180deg, #fff8ec 0%, #fde3b0 100%) !important; /* stylelint-disable-line declaration-no-important */
+        box-shadow: 0 1px 2px rgb(90 45 0 / 18%) !important; /* stylelint-disable-line declaration-no-important */
         color: #7c2d12 !important; /* stylelint-disable-line declaration-no-important */
         font-weight: 700 !important; /* stylelint-disable-line declaration-no-important */
     }
 
+    // Drag into text: room round the word (it touched its frame). Moodle measures the words and
+    // their places with it and gives both the same size (its width and height leave the padding
+    // out, so the places need the same padding, or they come out smaller than the words).
+    // (2px under the word, none over it: the same height, the symbols ("<", "=") lifted to the box's
+    // middle; they sat a little low.)
+    .que.ddwtos .draghome,
+    .que.ddwtos .drop {
+        padding: 0 4px 2px !important; /* stylelint-disable-line declaration-no-important */
+    }
+
+    // Shown once Moodle has sized them, as the words on a picture below (as the page came: small
+    // round shapes, then they grew). A place is sized when Moodle has given it its width.
+    .que.ddwtos .draghome:not(.unplaced):not(.placed):not(.dragplaceholder),
+    .que.ddwtos .drop:not([style*="width"]) {
+        visibility: hidden;
+    }
+
+    // Drag onto image: the word in the middle of its box (Moodle centres it with a top padding,
+    // which put it low), the box's size Moodle's (the places on the picture are sized from it);
+    // shown once Moodle has sized it (as the page came: small, the shapes round its bare text).
+    // (Not the places Moodle keeps for the words, hidden copies of them.)
+    .que.ddimageortext .draghome:not(.dragplaceholder) {
+        display: inline-flex !important; /* stylelint-disable-line declaration-no-important */
+        align-items: center;
+        justify-content: center;
+        padding-top: 0 !important; /* stylelint-disable-line declaration-no-important */
+    }
+
+    .que.ddimageortext .draghomes .draghome:not(.unplaced):not(.placed):not(.dragplaceholder) {
+        visibility: hidden;
+    }
+
+    // The same words in every browser: the site's font (Moodle gives the words on a picture Arial,
+    // which Windows draws Persian with and Linux does not have) and a line height of its own (from
+    // the font's own measures it came out taller on Windows: tall narrow chips). Moodle measures the
+    // words with these and sizes their places from them. (The line heights: about Moodle's own on
+    // each, 15px words in the text, 13px on a picture, so the places on a picture keep their height.)
+    .que .draghome,
+    .que .drag {
+        font-family: inherit !important; /* stylelint-disable-line declaration-no-important */
+    }
+
+    // In the text a single digit or sign at least as wide as high (its places grow with it). Not on
+    // a picture: its places would grow past the size the teacher placed them at in the editor
+    // (6000026: twice as wide, touching each other).
+    .que.ddwtos .draghome {
+        min-width: 30px;
+        line-height: 20px !important; /* stylelint-disable-line declaration-no-important */
+    }
+
+    .que.ddimageortext :is(.draghome, .drag) {
+        line-height: 16px !important; /* stylelint-disable-line declaration-no-important */
+    }
+
+    // Their places in the text (drag into text): white with the fields' line, rounded as the words.
+    .que.ddwtos .drop {
+        border: 1px solid #cbd5e1 !important; /* stylelint-disable-line declaration-no-important */
+        border-radius: 8px !important; /* stylelint-disable-line declaration-no-important */
+        background: #fff !important; /* stylelint-disable-line declaration-no-important */
+    }
+
+    // Where a word goes now (keyboard focus, a word dragged over it), and the word being dragged:
+    // as Moodle shows them, in the site's colours (Moodle: a green line and a yellow glow, which
+    // the rules above covered).
+    .que .drop:focus,
+    .que .drop.valid-drag-over-drop,
+    .que .draghome.placed:focus:not(.beingdragged),
+    .que .draghome.placed.valid-drag-over-drop {
+        border-color: var(--bs-primary) !important; /* stylelint-disable-line declaration-no-important */
+        box-shadow: 0 0 0 3px rgba(var(--bs-primary-rgb), .25) !important; /* stylelint-disable-line declaration-no-important */
+    }
+
+    .que .draghome.beingdragged {
+        box-shadow: 0 8px 18px rgb(90 45 0 / 28%) !important; /* stylelint-disable-line declaration-no-important */
+    }
+
+    // After it is answered: right and wrong in Moodle's places, in the site's light green and red
+    // (the gradient above had covered Moodle's colours).
+    .que :is(.draghome, .drag, .drop).correct {
+        border-color: #86efac !important; /* stylelint-disable-line declaration-no-important */
+        background: #dcfce7 !important; /* stylelint-disable-line declaration-no-important */
+    }
+
+    .que :is(.draghome, .drag, .drop).incorrect {
+        border-color: #fca5a5 !important; /* stylelint-disable-line declaration-no-important */
+        background: #fee2e2 !important; /* stylelint-disable-line declaration-no-important */
+    }
+
+    // The lists in the text (a cloze's gaps, "Select missing words"): white with the fields' line, as
+    // the answer boxes, clear of the light grey band (they were filled with it nearly).
+    .que .formulation select:not(:disabled) {
+        border-color: $salek-field-border !important; /* stylelint-disable-line declaration-no-important */
+        background-color: #fff !important; /* stylelint-disable-line declaration-no-important */
+    }
+
+    // (More room between the choice and the round arrow: 15px, it was 7px. Its middle on the
+    // middle of the text around it: on the text's baseline it sat low in some browsers.)
+    .que .formulation select {
+        padding-inline: 14px 54px !important; /* stylelint-disable-line declaration-no-important */
+        vertical-align: middle;
+    }
+
+    // The round arrow at the end of the list's own direction, where its room is: a Persian question
+    // on an English page put the arrow by the page's direction (on the right) and its room by the
+    // list's (on the left), the choice over the arrow. (The stylesheet's right-to-left copy must not
+    // turn these round: rtl:ignore.)
+    .que .formulation select:dir(rtl) {
+        /*rtl:ignore*/
+        background-position: left var(--salek-chip-inset, 7px) center !important; /* stylelint-disable-line declaration-no-important */
+    }
+
+    .que .formulation select:dir(ltr) {
+        /*rtl:ignore*/
+        background-position: right var(--salek-chip-inset, 7px) center !important; /* stylelint-disable-line declaration-no-important */
+    }
+
     .que .dropzone {
         border: 1px dashed #6b7280 !important; /* stylelint-disable-line declaration-no-important */
+        border-radius: 8px; // (As the words that go in them.)
+    }
+
+    // The picture of drag onto image: no frame (Moodle: a black one). Its 1px line stays, unseen,
+    // so the places on it stay where Moodle puts them.
+    .que.ddimageortext .dropbackground {
+        border-color: transparent !important; /* stylelint-disable-line declaration-no-important */
+    }
+
+    // Its places on the picture: clear on any colour of the picture (Moodle: half see-through, a
+    // faint dashed line): a darker dashed line over a light white veil. The same 1px line.
+    .que.ddimageortext .dropzone {
+        border-color: #475569 !important; /* stylelint-disable-line declaration-no-important */
+        background-color: rgb(255 255 255 / 55%) !important; /* stylelint-disable-line declaration-no-important */
+        opacity: 1 !important; /* stylelint-disable-line declaration-no-important */
+    }
+
+    // The words to drag, under the picture: 16px from it (they touched it).
+    .que.ddimageortext .draghomes {
+        margin-top: 16px;
+    }
+
+    .que.ddmarker {
+        .dropbackground {
+            // Moodle includes the 1px border when converting drops to image coordinates.
+            border-color: $salek-field-border-hover;
+        }
+
+        .draghomes {
+            margin-block-start: 16px;
+        }
+
+        .marker > .markertext {
+            min-width: 32px;
+            padding: 4px 10px;
+            border: 1px solid #b78a4c;
+            border-radius: $salek-radius-sm;
+            background-color: #fff3dc;
+            color: #59370f;
+            font-weight: 600;
+            text-align: center;
+            opacity: 1;
+        }
+
+        .marker > img.target {
+            // The hotspot is the centre pixel of Moodle's 15px crosshair, not the label.
+            width: 15px;
+            height: 15px;
+            margin: 0;
+            filter: drop-shadow(0 0 1px #fff);
+        }
+
+        .marker[tabindex="0"] {
+            cursor: grab;
+        }
+
+        .marker:focus-visible > .markertext {
+            outline: 2px solid var(--bs-primary);
+            outline-offset: 2px;
+        }
+
+        .marker.beingdragged {
+            cursor: grabbing;
+
+            > .markertext {
+                box-shadow: 0 3px 8px rgb(90 45 0 / 24%);
+            }
+        }
+    }
+
+    // The picture (drag onto image, markers on an image) 24px under the question's text (8px: it
+    // nearly touched the text; the text's own 7.5px margin falls into this one). Its places move
+    // with it: they are placed inside its area.
+    .que.ddimageortext .ddarea,
+    .que.ddmarker .ddarea {
+        margin-top: 24px;
+    }
+
+    // The answer boxes and lists in the question: a line a shade darker, clear on the light grey
+    // band (#e2e8f0 nearly vanished on it). Not while in use: the brand colour then.
+    .que .formulation input[type="text"]:not(:disabled):not(:focus),
+    .que .formulation select:not(:disabled):not(:focus) {
+        border-color: #cbd5e1 !important; /* stylelint-disable-line declaration-no-important */
+    }
+
+    // After the answer is sent (the review): the lists and boxes keep their white box and line, the
+    // answer in the ink colour, a list without its arrow (it no longer opens). Moodle's locked look
+    // (no line, a grey nearly the band's, pale text) left the answer floating in the line and an
+    // empty list as a lone arrow.
+    .que .formulation select:disabled,
+    .que .formulation input[type="text"][readonly] {
+        border-color: #e2e8f0 !important; /* stylelint-disable-line declaration-no-important */
+        background-color: #fff !important; /* stylelint-disable-line declaration-no-important */
+        color: $salek-ink !important; /* stylelint-disable-line declaration-no-important */
+        opacity: 1 !important; /* stylelint-disable-line declaration-no-important */
+    }
+
+    .que .formulation select:disabled {
+        padding-inline: 14px !important; /* stylelint-disable-line declaration-no-important */
+        background-image: none !important; /* stylelint-disable-line declaration-no-important */
+    }
+
+    // A cloze's gap and its right/wrong mark on one line: in a narrow table cell (a formula written
+    // as a table) the mark fell under the box, and the box rose above the formula's line.
+    .que .formulation .subquestion {
+        white-space: nowrap;
     }
 
     // The feedback.
