@@ -1103,6 +1103,29 @@ body:not(.pagelayout-frontpage) #page.drawers #region-main {
     }
 }
 
+@keyframes salek-filters-gone {
+    to {
+        visibility: hidden;
+    }
+}
+
+@keyframes salek-filters-in {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes salek-filters-out {
+    from {
+        opacity: var(--salek-filters-layer, 1);
+    }
+
+    to {
+        visibility: hidden;
+        opacity: 0;
+    }
+}
+
 
 /* 13. Moodle's open/close buttons of collapsible parts on every page (default activity
        completion, reports, …): the theme's round toggle, as on the course page and in forms.
