@@ -16,7 +16,7 @@
  * elsewhere a row is added above the letters. Lists that Moodle redraws in place (the
  * participants page after a filter, a letter, a sort or a page) get the button again, the
  * letters still open if they were. The stylesheet keeps the letters hidden until this
- * has run (at most 3 seconds), so they do not show for a moment on every page load.
+ * has run (at most 10 seconds), so they do not show for a moment on every page load.
  *
  * @module     theme_boost_union/initialsfilter
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
