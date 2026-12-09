@@ -589,17 +589,39 @@ body.salek-has-wide-table #region-main {
 // Letter filters above lists (participants, Activity completion, gradebook, …), the user's
 // reference design: Moodle's first and last name rows behind a "Filter by initial" button (theme
 // JS initialsfilter), the chosen letters as chips beside it, the rows on a soft surface when the
-// button opens them. Until the script has run, the rows wait hidden (at most 3s), so they do not
+// button opens them. Until the script has run, the rows wait hidden (at most 10s: a first visit,
+// before the browser keeps Moodle's scripts, can take longer than the 3 it was), so they do not
 // show for a moment on every load; where the script adds a header row, the first row keeps its
 // place meanwhile, so nothing below moves.
 body.jsenabled:not(.salek-ib-ready) #region-main {
     .initialbar.firstinitial {
-        animation: salek-ib-wait 3s step-end;
+        animation: salek-ib-wait 10s step-end;
     }
 
     .initialbar.lastinitial,
     .table-dynamic > .initialbar.firstinitial {
-        animation: salek-ib-wait-hidden 3s step-end;
+        animation: salek-ib-wait-hidden 10s step-end;
+    }
+
+    // The participants' count row, where the button goes: its room kept meanwhile (the button's
+    // size, 159px, 147 in Persian, at the row's end, on a line of its own when it does not fit, as
+    // the button), so the list under it does not move down when the button comes (14px, 50 on
+    // phones, where it goes under the count).
+    [data-region="participant-count"] {
+        flex-wrap: wrap;
+        gap: 8px 10px;
+
+        &::after {
+            content: "";
+            flex: none;
+            width: 159px;
+            height: 40px;
+            margin-inline-start: auto;
+
+            html[lang="fa"] & {
+                width: 147px;
+            }
+        }
     }
 }
 
@@ -611,9 +633,14 @@ body.jsenabled:not(.salek-ib-ready) #region-main {
     }
 }
 
+// (Folded away, not display: none: the rows' .d-flex is display: flex !important, which an
+// animation cannot change; the participants' rows showed in full until the script had run.)
 @keyframes salek-ib-wait-hidden {
     from {
-        display: none;
+        visibility: hidden;
+        height: 0;
+        margin: 0;
+        overflow: hidden;
     }
 }
 
