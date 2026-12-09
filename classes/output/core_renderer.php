@@ -971,13 +971,83 @@ class core_renderer extends core_renderer_intermediate {
         }
 
         if (!empty($pagetype) && !empty($homepagetype) && $pagetype == $homepagetype) {
-            $header->welcomemessage = \core\user::welcome_message();
-            // Salek: today's date over the welcome (templates/core/welcome.mustache).
-            if ($header->welcomemessage) {
-                $header->salekwelcomedate = userdate(time(), get_string('strftimedaydate', 'langconfig'));
+            // Salek: a welcome card on the first visit after logging in (templates/core/welcome.mustache).
+            // (Moodle: a welcome line then.)
+            $salekwelcome = $this->salek_welcome($homepage);
+            if ($salekwelcome) {
+                $header->welcomemessage = $salekwelcome['greeting'];
+                $header->salekwelcome = $salekwelcome;
             }
         }
         return $this->render_from_template('core/full_header', $header);
+    }
+
+    /**
+     * Salek: the welcome card on the home page (templates/core/welcome.mustache): a greeting for
+     * the time of day with the user's first name, today's date (in the Gregorian calendar too when
+     * the user's is another) and how many of their activities are due in the next 30 days, if any.
+     *
+     * As Moodle's welcome, once after logging in (not for guests, nor while logged in as someone
+     * else), but only on the home page itself: the Dashboard and "My courses" share their page
+     * type (Moodle's welcome came on either).
+     *
+     * @param int $homepage The user's home page (get_home_page()).
+     * @return array|null The card's context; null on other pages and visits.
+     */
+    protected function salek_welcome(int $homepage): ?array {
+        global $CFG, $USER;
+
+        $homeurls = [HOMEPAGE_MY => '/my/index.php', HOMEPAGE_MYCOURSES => '/my/courses.php', HOMEPAGE_SITE => '/'];
+        if (!isset($homeurls[$homepage]) ||
+                $this->page->url->get_path() !== (new \moodle_url($homeurls[$homepage]))->get_path()) {
+            return null;
+        }
+        // (Moodle's own check, which also marks the welcome given for this session.)
+        if (!\core\user::welcome_message()) {
+            return null;
+        }
+        $now = time();
+
+        // The part of the day in the user's time zone: morning from 5, noon from 12, afternoon
+        // from 15, evening from 18 (the moon instead of the sun then).
+        $hour = (int) (new \DateTime('@' . $now))->setTimezone(\core_date::get_user_timezone_object())->format('G');
+        if ($hour >= 5 && $hour < 12) {
+            $part = 'morning';
+        } else if ($hour >= 12 && $hour < 15) {
+            $part = 'noon';
+        } else if ($hour >= 15 && $hour < 18) {
+            $part = 'afternoon';
+        } else {
+            $part = 'evening';
+        }
+        $name = trim($USER->firstname ?? '') !== '' ? $USER->firstname : fullname($USER);
+
+        $date = userdate($now, get_string('strftimedaydate', 'langconfig'));
+        if (\core_calendar\type_factory::get_calendar_type() !== 'gregorian') {
+            $gregorian = \core_calendar\type_factory::get_calendar_instance('gregorian');
+            $date .= ' · ' . $gregorian->timestamp_to_date_string($now, get_string('strftimedate', 'langconfig'),
+                99, true, true);
+        }
+
+        // Due in the next 30 days: the events of the Timeline block (its "Next 30 days"), the ones
+        // done left out by their activities; 50 at most counted (5 to 30 ms).
+        try {
+            require_once($CFG->dirroot . '/calendar/lib.php');
+            $due = count(\core_calendar\local\api::get_action_events_by_timesort($now, $now + 30 * DAYSECS, null, 50, true));
+        } catch (\Throwable $e) {
+            $due = null; // (The card without it.)
+        }
+        // (Nothing when none: "all done" said the same as the Timeline under it, and wrongly when
+        // something was overdue, not counted here.)
+        $duetext = $due ? get_string('salekwelcomedue', 'theme_boost_union', $due >= 50 ? '50+' : $due) : '';
+
+        return [
+            'greeting' => get_string('salekwelcome' . $part, 'theme_boost_union', $name),
+            'night' => $part === 'evening',
+            'date' => $date,
+            'hasdue' => $duetext !== '',
+            'duetext' => $duetext,
+        ];
     }
 
     /**
