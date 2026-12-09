@@ -280,6 +280,8 @@
         ['< .displayunlisted', [[':has(> .displayunlisted)', 'unlisted']]],
         ['div[role="main"] > [class~="float-end"]', [[':has(> .user-competency-course-navigation)', 'competency-nav-child']]],
         ['.tox-toolbar__group', [[':has(.tox-tbtn[data-mce-name="moodle_myequation"])', 'myequation']]],
+        // An editor whose tools are built: TinyMCE builds them last (_editor.scss).
+        ['.tox-tinymce', [[':has(.tox-toolbar__group)', 'toolbar']]],
         ['[id^="filepicker-wrapper-"]', [[':has(.filepicker-container)', 'filepicker']]],
         ['.filepicker-filelist .filepicker-filename', [[':has(.filepicker-container)', 'filepicker-container']]],
         ['table.table-striped > tbody > tr', [[':has(+ tr.lastrow > td.c0:empty)', 'empty-last-next']]],
