@@ -412,12 +412,14 @@ class core_renderer extends core_renderer_intermediate {
      *
      * Salek: first the theme's structure check (theme_boost_union/salek_structure), which gives
      * parts of the page classes saying what they hold, before every frame the browser draws while
-     * the page loads. Here, it is on every page whatever its layout.
+     * the page loads; then the filter cards' height (theme_boost_union/salek_filter_space), given
+     * the same way. Here, they are on every page whatever its layout.
      *
      * @return string HTML fragment.
      */
     public function standard_top_of_body_html() {
         return $this->render_from_template('theme_boost_union/salek_structure', []) .
+            $this->render_from_template('theme_boost_union/salek_filter_space', []) .
             parent::standard_top_of_body_html();
     }
 

@@ -584,20 +584,114 @@ $salek-w-type: ':not(salek-weight)';
     }
 }
 
+// The filters card's loading layer: white at 30% over the whole card (60% was too strong), with
+// the loading sign's small white round chip (40px) and a thin soft edge round it (the menus' wide
+// shadow looked heavy on the layer); the spinner itself turns above it. The sign sits in the middle
+// of the card below its title (54px tall, with every width; 50% + 27px), a little higher (12px).
+@mixin salek-filter-card-layer {
+    z-index: 1;
+    inset: 0;
+    content: "";
+    border-radius: inherit;
+    background:
+        radial-gradient(circle at 50% calc(50% + 15px), #fff 19.5px, rgb(255 255 255 / 0%) 20px),
+        radial-gradient(circle at 50% calc(50% + 17px), rgb(15 23 42 / 7%) 19px, rgb(15 23 42 / 0%) 26px),
+        rgb(255 255 255 / 30%);
+}
+
 @mixin salek-filter-card {
     // Filters card.
     // Before its script runs, Moodle draws one empty row, then replaces it with the real ones and
     // fills in their values, in several steps (a flash of the wrong rows on every load): the rows
-    // wait until the card is ready (theme JS filtersready; shown after 6 seconds anyway).
-    @at-root body.jsenabled .filter-group[data-filterverb]:not(.salek-filters-ready) :is([data-filterregion="filtermatch"], [data-filterregion="filters"]) {
-        animation: salek-filters-wait 6s step-end;
+    // wait until the card is ready (theme JS filtersready; shown after 10 seconds anyway: a first
+    // visit, before the browser keeps Moodle's scripts, took longer than the 6 it was, and the rows
+    // came then without the fade, the card not quite finished), and the count of conditions in its
+    // title with them (Moodle counts 1, none, 1, 2 meanwhile).
+    // (Relative also once ready, for the layer's fade below: nothing in the card moves with it, its
+    // category list included.)
+    @at-root body.jsenabled .filter-group[data-filterverb] {
+        position: relative;
+    }
+
+    @at-root body.jsenabled .filter-group[data-filterverb]:not(.salek-filters-ready) {
+        [data-filterregion="filtermatch"],
+        [data-filterregion="filters"],
+        .filter-group-count {
+            animation: salek-filters-wait 10s step-end;
+        }
+
+        // Meanwhile, a light white layer over the whole card (its title and buttons pale under it,
+        // still clickable), and on it a small loading sign (Moodle's spinner in a white round chip,
+        // drawn in the layer), in the middle of the card below its title.
+        &::before,
+        &::after {
+            position: absolute;
+            pointer-events: none;
+            animation: salek-filters-gone 0s 10s forwards;
+        }
+
+        &::before {
+            @include salek-filter-card-layer;
+        }
+
+        &::after {
+            z-index: 2;
+            top: calc(50% + 15px);
+            left: 50%;
+            content: "\f110";
+            width: 14px;
+            height: 14px;
+            margin: -7px 0 0 -7px;
+            font-family: var(--fa-style-family, "Font Awesome 6 Free");
+            font-size: 14px;
+            font-weight: var(--fa-style, 900);
+            line-height: 1;
+            text-align: center;
+            animation: fa-spin 2s linear infinite, salek-filters-gone 0s 10s forwards;
+
+            @media (prefers-reduced-motion: reduce) {
+                animation: salek-filters-gone 0s 10s forwards;
+            }
+        }
+    }
+
+    // Then the rows and the count fade in, quickly, together, as the layer fades out (from where it
+    // was: JS filtersready keeps that in --salek-filters-layer, 0 if it had gone after 10 seconds).
+    @at-root body.jsenabled .filter-group[data-filterverb].salek-filters-ready {
+        [data-filterregion="filtermatch"],
+        [data-filterregion="filters"],
+        .filter-group-count {
+            animation: salek-filters-in .2s ease-out;
+        }
+
+        &::before {
+            position: absolute;
+            pointer-events: none;
+            @include salek-filter-card-layer;
+            animation: salek-filters-out .2s ease-out forwards;
+        }
     }
 
     // (While it is built at the height it had last time, template salek_filter_space: its buttons
     // at its foot, where they will be, not moving down with each row Moodle adds.)
+    // A first visit, nothing kept yet: the height it has when the page is complete, the same; and
+    // once ready it grows (or shrinks) to its own in one quick move, JS filtersready (it changed
+    // six times before, 181 to 206, 135, 206, 198, 395, 387px). Meanwhile its rows, taller than the
+    // card at times, give way (hidden, or clipped as it grows), its title and buttons not.
     @at-root .filter-group[data-filterverb].salek-filters-reserved {
         display: flex;
         flex-direction: column;
+
+        > * {
+            flex-shrink: 0;
+        }
+
+        > [data-filterregion="filtermatch"],
+        > [data-filterregion="filters"] {
+            flex-shrink: 1;
+            min-height: 0;
+            overflow: clip;
+        }
 
         > [data-filterregion="actions"] {
             margin-top: auto !important; /* stylelint-disable-line declaration-no-important */ // (Over the cards' own gaps.)
