@@ -13,8 +13,17 @@
     from the first drawing of the page. Moodle builds its conditions in several steps after the
     page has loaded (one empty row, then none, then the real ones, then their chosen values), and
     the list under it jumped with every step for 3 seconds. Theme JS filtersready keeps the card's
-    rows hidden until they are all built, then shows them at once and keeps their height for the
-    next time (in this browser only).
+    rows hidden until they are all built, then shows them and keeps their height for the next
+    time (in this browser only).
+
+    At the top of the body (core_renderer::standard_top_of_body_html, after the structure check):
+    the card gets its height before every frame the browser draws while the page loads, as soon as
+    it is there. (After the content, the script ran once the whole page had arrived: on the
+    question bank the browser had drawn the card short and the list under it before, and the list
+    jumped down then.)
+
+    Nothing kept yet (a first visit): the card keeps the height it has once the page is complete,
+    before Moodle's script starts changing it; it moves to its own once ready (JS filtersready).
 
     Example context (json):
     {}
@@ -22,23 +31,49 @@
 <script>
 (function() {
     "use strict";
-    // (Out of the page at once: left there, it was the content's last element.)
+    // (Out of the page at once.)
     if (document.currentScript) {
         document.currentScript.remove();
     }
-    var cards = document.querySelectorAll('#region-main .filter-group[data-filterverb]');
-    Array.prototype.forEach.call(cards, function(card, i) {
-        var height = null;
-        try {
-            height = window.localStorage.getItem('salek-filter-height:' + location.pathname + ':' + i);
-        } catch (e) {
-            return;
+    var doc = document;
+    var reserve = function(complete) {
+        var cards = doc.querySelectorAll('#region-main .filter-group[data-filterverb]');
+        Array.prototype.forEach.call(cards, function(card, i) {
+            if (card.salekFilterSpace) {
+                return;
+            }
+            var height = null;
+            try {
+                height = window.localStorage.getItem('salek-filter-height:' + location.pathname + ':' + i);
+            } catch (e) {
+                height = null;
+            }
+            if (!(height && +height > 0)) {
+                // (Not kept: its height once the page is complete, the card whole then.)
+                if (!complete) {
+                    return;
+                }
+                height = Math.round(card.getBoundingClientRect().height);
+            }
+            card.salekFilterSpace = true;
+            // (Its height while it is built: neither shorter nor longer; its buttons at its foot.)
+            if (height > 0) {
+                card.style.height = height + 'px';
+                card.classList.add('salek-filters-reserved');
+            }
+        });
+    };
+    // Before every frame drawn while the page loads (the cards found so far keep their place in
+    // the count: the later ones are not there yet), then once the page is complete.
+    var frame = function() {
+        reserve(false);
+        if (doc.readyState === 'loading') {
+            window.requestAnimationFrame(frame);
         }
-        // (Its height while it is built: neither shorter nor longer; its buttons at its foot.)
-        if (height && +height > 0) {
-            card.style.height = height + 'px';
-            card.classList.add('salek-filters-reserved');
-        }
+    };
+    window.requestAnimationFrame(frame);
+    doc.addEventListener('DOMContentLoaded', function() {
+        reserve(true);
     });
 })();
 </script>

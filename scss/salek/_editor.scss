@@ -227,17 +227,40 @@ body .tox.tox-tinymce {
 /* Before the editor is ready, Moodle shows a plain text box with the text's code in it, then
    swaps it for the editor (a flash of code on every form). The box is as high as the editor:
    it takes the editor's grey frame and hides the code until the swap; if the editor does not
-   come up, the text shows after 3 seconds. */
+   come up, the text shows after 6 seconds (a first visit, before the browser keeps the editor's
+   files and texts, takes about 5 seconds; with 3 the code showed then before the editor). */
 body.jsenabled .felement[data-fieldtype="editor"] textarea {
     border: 0;
     border-radius: 18px !important; /* stylelint-disable-line declaration-no-important */ // (The fields' 14px is heavier.)
     background-color: $salek-field-bg;
-    animation: salek-editor-wait 3s step-end;
+    animation: salek-editor-wait 6s step-end;
 }
 
 @keyframes salek-editor-wait {
     from {
         color: transparent;
+    }
+}
+
+/* Then the editor shows at once, finished. TinyMCE first hides the text box with its own editor
+   still hidden (an empty space), then shows the frame with the menus and an empty sheet, then the
+   text, and the tools last. The box holding the text box and then the editor keeps the same grey
+   frame meanwhile, and the editor's parts stay hidden until its tools are built (the structure
+   class salek-has-toolbar, templates/salek_structure.mustache). If the tools do not come, the
+   parts show after 5 seconds anyway. */
+body.jsenabled .felement[data-fieldtype="editor"] .salek-has-textarea {
+    border-radius: 18px;
+    background-color: $salek-field-bg;
+}
+
+body.jsenabled .felement[data-fieldtype="editor"] .tox.tox-tinymce:not(.salek-has-toolbar) > * {
+    visibility: hidden;
+    animation: salek-editor-show 0s 5s forwards;
+}
+
+@keyframes salek-editor-show {
+    to {
+        visibility: visible;
     }
 }
 

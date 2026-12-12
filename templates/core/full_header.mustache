@@ -38,6 +38,7 @@
     Modifications compared to the original template:
     * Optionally output the enhanced course header.
     * To achieve better readability, a dedicated case for when the welcome message is shown (on the dashboard, where we do not output the enhanced header) has been added.
+    * Salek: the welcome's column across the header (its card as wide as the boxes under it).
 }}
 <header id="page-header" class="header-maxwidth d-print-none" data-for="page-heading">
     <div class="w-100">
@@ -56,7 +57,7 @@
         </div>
         {{#welcomemessage}}
             <div class="d-flex align-items-center">
-                <div class="me-auto d-flex flex-column">
+                <div class="me-auto d-flex flex-column salek-welcome-column">
                     {{#contextheader}}
                     <div>
                         {{{contextheader}}}

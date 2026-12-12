@@ -82,28 +82,6 @@
 }
 
 /*---------------------------------------
- * Setting: Link color
- --------------------------------------*/
-
-/* Apply the configured link color in the dark color mode as well.
-   Moodle core derives the link colors of the dark color mode from $primary instead of $link-color in
-   theme/boost/scss/moodle/dark.scss, so that the configured link color would be lost in the dark color mode.
-   If a link color is configured (i.e. $link-color differs from $primary), the link colors are derived from $link-color
-   here in exactly the same way as Moodle core derives them from $primary.
-   This is a workaround until Moodle core derives the link colors from $link-color itself which was reported in MDL-90119. */
-@if $link-color != $primary {
-    @include color-mode(dark) {
-        --#{$prefix}link-color: #{dark-readable($link-color)};
-        --#{$prefix}link-color-rgb: #{to-rgb(dark-readable($link-color))};
-        --#{$prefix}link-hover-color: #{dark-readable($link-color, $min: 7)};
-        --#{$prefix}link-hover-color-rgb: #{to-rgb(dark-readable($link-color, $min: 7))};
-        --mds-text-link-primary-default: #{dark-readable($link-color)};
-        --mds-text-link-primary-hover: #{dark-readable($link-color, $min: 7)};
-    }
-}
-
-
-/*---------------------------------------
  * Setting: Button brand color
  --------------------------------------*/
 
@@ -2187,8 +2165,8 @@ body.theme-boost-union-commincourse {
    outside-top and header block regions which are placed in exactly this space. The drawers would cover these block
    regions then.
    Thus, as soon as any of these block regions is shown on the page, the drawers are shown as in Moodle 5.2 and before:
-   Flush with the window edge and with full height. As Moodle core shifts the page content by the drawer width as soon as
-   a drawer is opened anyway, the outside block regions are never covered then, regardless of their placement, width
+   Flush with the window edge and with full height. As the page content is shifted by the drawer width as soon as
+   a drawer is opened, the outside block regions are never covered then, regardless of their placement, width
    and height.
    This has to use !important as Moodle core's selectors for the anchored drawers are highly specific. */
 /* stylelint-disable declaration-no-important */
@@ -2229,6 +2207,18 @@ body.theme-boost-union-commincourse {
             &.show {
                 right: 0 !important;
             }
+        }
+
+        /* Shift the page content by the drawer width only as soon as a drawer is opened.
+           Moodle core reserves more room next to an opened drawer: The drawer width plus the gaps which it keeps
+           between the anchored drawer, the window edge and the main content area (see $drawer-left-reserve and
+           $drawer-right-reserve in theme/boost/scss/moodle/drawer.scss). As the drawers are flush with the window edges
+           here, these gaps would remain as empty space between the drawers and the page content. */
+        #page.drawers.show-drawer-left {
+            margin-left: $drawer-left-width !important;
+        }
+        #page.drawers.show-drawer-right {
+            margin-right: $drawer-right-width !important;
         }
 
         /* Give the headers of the opened drawers a top padding of 1.5rem (or 1rem if the outside-top region is shown).
@@ -3011,7 +3001,7 @@ body.theme_boost-union-footerbuttonnone.jsenabled {
 }
 
 /* Moodle core adds the class 'iconsize-big' to all icons from its 'b/' icon set which can be picked as smart menu item
-   icons and renders them with 32px (see theme/boost/scss/moodle/icons.scss). Within the smart menu items, regardless
+   icons and renders them with 64px (see theme/boost/scss/moodle/icons.scss). Within the smart menu items, regardless
    of their location (this includes the primary navigation drawer on small screens), these icons are shrunk to the
    normal icon size. */
 .theme-boost-union-smartmenu .boost-union-smartmenuitem i.icon.iconsize-big {
@@ -3159,6 +3149,17 @@ body.theme_boost-union-footerbuttonnone.jsenabled {
             padding-bottom: 0;
         }
 
+        /* The carousel clips its content (Bootstrap gives the carousel-inner container overflow: hidden). If the menu
+           help icon is the first element in the menu, the top of the focus outline of the help icon would be cut off.
+           Thus, the top padding of the dropdown menu is removed in this case as well and given to the help icon
+           instead. The space above the help icon is the same then, but it is within the carousel now. */
+        &:has(.carousel-item.active > .menu-helpicon:first-child) {
+            padding-top: 0;
+        }
+        .carousel-item > .menu-helpicon:first-child {
+            padding-top: var(--#{$prefix}dropdown-padding-y);
+        }
+
         /* A menu item. */
         .dropdown-item {
             /* Bootstrap prevents dropdown items from wrapping, but long smart menu item titles have to wrap. */
@@ -3235,9 +3236,10 @@ body.theme_boost-union-footerbuttonnone.jsenabled {
  --------------------------------------*/
 
 /* The main navigation itself is styled by Moodle core, see theme/boost/scss/moodle/primarynavigation.scss.
-   On small screens, the main navigation (including the smart menus) is shown in the primary navigation drawer. */
+   Below the lg breakpoint, the main navigation (including the smart menus) is shown in the primary navigation drawer
+   (see the '.primary-navigation' rule in theme/boost/scss/moodle/primarynavigation.scss). */
 
-@include media-breakpoint-down(md) {
+@include media-breakpoint-down(lg) {
     body.theme-boost-union-smartmenu .drawer-primary .drawercontent .list-group .list-group-item {
         /* The items and submenu toggles of the second level are indented by one level compared to the first level
            (whose padding is one spacer)... */
