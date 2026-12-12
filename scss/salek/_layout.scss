@@ -474,6 +474,17 @@ a:not([class]),
     }
 }
 
+/* Salek: nothing makes the page wider than the screen. A menu opened near the screen's edge (the
+ * course's "More" on phones) is first put beside its button, past the edge, for a moment before
+ * Moodle moves it into the screen; phones then made the page wider for good (sideways scrolling,
+ * zoomed out). What reaches past the page's sides is cut off instead (the menus are moved into
+ * the screen anyway). ("clip": not a scrolling box, the sticky parts inside keep working; fixed
+ * parts, as the navbar and the drawers, are not cut.)
+ */
+#page-wrapper {
+    overflow-x: clip;
+}
+
 /* Salek: keep the closed blocks drawer inside the viewport.
  * Moodle normally hides this drawer using a negative physical offset.
  * Keeping it anchored to the logical end and clipping it prevents
