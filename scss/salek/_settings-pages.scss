@@ -307,3 +307,12 @@ body#page-admin-setting-frontpagesettings #region-main form#adminsettings > .set
         }
     }
 }
+
+// A setting's own small table in the site administration (Calendar's weekend days, a column per
+// day): where it is wider than the field's room (phones), it scrolls sideways, as the lists'
+// tables do, instead of reaching past the page's side.
+#region-main .form-setting > table:not(.generaltable) {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+}

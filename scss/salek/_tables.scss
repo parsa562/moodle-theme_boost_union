@@ -167,8 +167,10 @@
             }
         }
 
+        // (On the narrowest phones no wider than the screen, 8px clear of its sides: 340px was cut
+        // off at 320px.)
         .filters-dropdown {
-            min-width: 340px;
+            min-width: min(340px, calc(100vw - 16px));
             padding: 12px;
             border: 1px solid $salek-line;
             border-radius: 14px;

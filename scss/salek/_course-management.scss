@@ -290,7 +290,8 @@ body#page-course-management #region-main {
         border-bottom: 0;
     }
 
-    // The actions of a row: quiet icons, the brand colour under the mouse.
+    // The actions of a row: quiet icons, the brand colour under the mouse. (Not the items of its
+    // menu (⋮), which are links of the same kind: they were 32px icons in one row, over each other.)
     .item-actions {
         display: flex;
         align-items: center;
@@ -301,7 +302,7 @@ body#page-course-management #region-main {
             gap: 2px;
         }
 
-        :is(a[class~="btn"], a.menu-action, .action-menu-trigger .dropdown-toggle) {
+        :is(a[class~="btn"], a.menu-action:not(.dropdown-item), .action-menu-trigger .dropdown-toggle) {
             display: inline-flex;
             align-items: center;
             justify-content: center;
