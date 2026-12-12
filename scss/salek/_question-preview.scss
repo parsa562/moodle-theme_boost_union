@@ -1390,6 +1390,22 @@ $salek-amber-art-rtl: "%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cdefs%3E%3C
         opacity: 1 !important; /* stylelint-disable-line declaration-no-important */
     }
 
+    // A picture to drag, once put on its place: a part of the big picture (the user's choice,
+    // 2026-12-12): no card under it (its own see-through parts show the picture), only a faint dashed
+    // line round it; Moodle hides the place's white veil itself when it is filled. The card stays
+    // under the picture and while it is dragged; words keep their card (on any picture readable).
+    // The ring of the keyboard's focus and of a picture dragged over it stays (Moodle's own
+    // :focus after a mouse drop shows no ring).
+    .que.ddimageortext .dropzones > img.draghome.placed:not(.beingdragged) {
+        background: none !important; /* stylelint-disable-line declaration-no-important */
+    }
+
+    .que.ddimageortext .dropzones > img.draghome.placed:not(.beingdragged):not(:focus-visible):not(.valid-drag-over-drop) {
+        border-style: dashed !important; /* stylelint-disable-line declaration-no-important */
+        border-color: rgb(71 85 105 / 45%) !important; /* stylelint-disable-line declaration-no-important */
+        box-shadow: none !important; /* stylelint-disable-line declaration-no-important */
+    }
+
     // The words to drag, under the picture: 16px from it (they touched it).
     .que.ddimageortext .draghomes {
         margin-top: 16px;
