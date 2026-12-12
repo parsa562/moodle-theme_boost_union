@@ -130,6 +130,13 @@ body.path-mod-scorm #region-main div[role="main"] > #scormtablecontainer > form.
         }
     }
 
+    // A line Moodle puts between groups of rows (the site registration): the rows' own hairlines
+    // already separate them (no double line).
+    > hr,
+    > fieldset > .fcontainer > hr {
+        display: none;
+    }
+
     // "Show more…": its own short row, no line under it (the fields it shows follow).
     > fieldset > .fcontainer > .moreless-actions {
         background: none;
@@ -286,8 +293,9 @@ body.path-mod-scorm #region-main div[role="main"] > #scormtablecontainer > form.
 // Section 27, continued: when the form ends the page with its buttons' band, the band reaches
 // the bottom of the white sheet (instead of a 24px white strip under it), with the sheet's
 // rounded corners. (Forms without that band, like report options, keep the sheet's padding.)
-body:not(.pagelayout-login) #region-main > div[role="main"]:last-child > form.mform:last-of-type#{salek-has(buttonar, 0, 2, 0)},
-body:not(.pagelayout-login) #region-main > div[role="main"]:last-child > form.mform:last-of-type#{salek-has(submitbutton, 0, 2, 0)},
+// (Not when something follows the form, as the site registration's "Skip": under the band.)
+body:not(.pagelayout-login) #region-main > div[role="main"]:last-child > form.mform:last-of-type#{salek-has(buttonar, 0, 2, 0)}#{salek-has-not(later-sibling, 0, 0, 1)},
+body:not(.pagelayout-login) #region-main > div[role="main"]:last-child > form.mform:last-of-type#{salek-has(submitbutton, 0, 2, 0)}#{salek-has-not(later-sibling, 0, 0, 1)},
 body.path-mod-workshop #region-main > div[role="main"]:last-child > .allocator-ui:last-child > div > form.mform#{salek-has(submitbutton, 0, 2, 0)},
 body.path-mod-scorm #region-main > div[role="main"]:last-child > #scormtablecontainer:last-child > form.mform:last-child#{salek-has(submitbutton, 0, 2, 0)} {
     margin-bottom: -24px;

@@ -49,6 +49,19 @@ body:not(.pagelayout-frontpage) #page.drawers {
     }
 }
 
+/* A page's content in one of Bootstrap's fixed-width boxes (the Moodle app subscription,
+   .container-xl): as wide as the sheet's content and from the same edge as on every page (not
+   the box's own 12px inset, nor centred at a narrower width on wide screens). */
+#region-main div[role="main"] > [class~="container"],
+#region-main div[role="main"] > [class~="container-sm"],
+#region-main div[role="main"] > [class~="container-md"],
+#region-main div[role="main"] > [class~="container-lg"],
+#region-main div[role="main"] > [class~="container-xl"],
+#region-main div[role="main"] > [class~="container-xxl"] {
+    max-width: none;
+    padding-inline: 0;
+}
+
 /* Canvas pages: no sheet inset, the cards carry it. */
 @include salek-canvas-pages {
     #page.drawers div[role="main"] {

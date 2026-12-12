@@ -703,7 +703,8 @@ $salek-w-type: ':not(salek-weight)';
         --bs-border-color: #{$salek-card-border};
         margin: 0 !important; /* stylelint-disable-line declaration-no-important */
         padding: 0 0 22px !important; /* stylelint-disable-line declaration-no-important */
-        overflow: hidden;
+        // (Nothing cut off at its edges: a long list of categories opens over what is below the
+        // card. Its title's white band is rounded at the top itself, below.)
         background-color: $salek-band-bg !important; /* stylelint-disable-line declaration-no-important */
 
         > [data-filterregion] {
@@ -923,10 +924,13 @@ $salek-w-type: ':not(salek-weight)';
         }
     }
 
-    // Filters card header (theme template core/datafilter/filter).
+    // Filters card header (theme template core/datafilter/filter), with the card's round top
+    // corners (inside its 1px border).
     .filter-group-header {
         padding: 14px $salek-card-pad;
         border-bottom: 1px solid $salek-card-border;
+        border-start-start-radius: calc(#{$salek-card-radius-lg} - 1px);
+        border-start-end-radius: calc(#{$salek-card-radius-lg} - 1px);
         background-color: $salek-surface;
     }
 

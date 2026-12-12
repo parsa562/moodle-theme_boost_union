@@ -543,6 +543,21 @@ body.path-mod-assign #region-main .gradingtable {
                 font-size: .8125rem;
             }
         }
+
+        // The same for a button at the end of the message's row (the Moodle app subscription's
+        // "Register"; Moodle centres the text on the taller button, below the icon).
+        > [class~="d-flex"] > a[class~="btn"] {
+            display: inline-flex;
+            align-items: center;
+            min-height: 32px !important; /* stylelint-disable-line declaration-no-important */
+            padding: 0 14px !important; /* stylelint-disable-line declaration-no-important */
+            font-size: .8125rem;
+
+            // (On phones the button is on a line of its own, under the text.)
+            @include media-breakpoint-up(md) {
+                margin-block: -5px;
+            }
+        }
     }
 
     [class~="alert-success"] {
