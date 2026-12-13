@@ -1232,3 +1232,157 @@ body.pagelayout-login .login-form-password .login-input-wrapper > #password {
         background: rgb(255 255 255 / 74%) !important; /* stylelint-disable-line declaration-no-important */
     }
 }
+
+/* Moodle's own forms in the login card (forgotten password: the search and the new password; the
+   sign-up form; the age check) in the login form's style: each label above its field (Moodle's
+   3:9 columns left the fields 196px wide in the 352px card, their labels wrapped), the fields and
+   the buttons across the card in the shapes of the login page's fields and buttons, the cancel
+   button as its guest button. Moodle's line before the button and the line under the last section
+   left out; the line between two sections ("search by username", "search by email") stays.
+   Phones: 40px, 10px corners; from 768px: 50px, round ends (the login page's two sizes). */
+body.pagelayout-login .login-container .mform {
+    padding-inline: 0; // (Phones: Moodle's 15px each side made it 30px narrower than the login fields.)
+    text-align: start;
+
+    .fitem.row {
+        > .col-md-3,
+        > .col-md-9 {
+            flex: 0 0 100%;
+            max-width: 100%;
+        }
+
+        > .col-form-label {
+            padding-top: 0;
+            margin-bottom: 6px;
+
+            // The "required" mark beside its label (Moodle puts it at the column's far end on wide screens).
+            > .form-label-addon {
+                margin-inline: 4px 0;
+            }
+        }
+
+        &.femptylabel > .col-form-label {
+            display: none;
+        }
+    }
+
+    fieldset:last-of-type {
+        border-bottom: 0;
+    }
+
+    fieldset:not(:last-of-type) {
+        border-bottom-color: rgb(148 163 184 / 28%);
+    }
+
+    hr {
+        display: none;
+    }
+
+    input.form-control,
+    select.form-select {
+        width: 100%;
+        height: 40px;
+        min-height: 40px;
+        padding-inline: 14px;
+        border: 1px solid $salek-field-border;
+        border-radius: 10px;
+        background-color: $salek-surface;
+        font-size: .88rem;
+        box-shadow: none;
+
+        &:focus {
+            border-color: #1374cd;
+            box-shadow: 0 0 0 2.5px rgb(19 116 205 / 15%);
+        }
+
+        // A locked field (a form can lock one field by another): as locked fields elsewhere on the
+        // site, no frame and grey, not like a free field.
+        &:disabled {
+            border-color: transparent;
+            background-color: #f6f8fa;
+            color: #8a94a6;
+            cursor: not-allowed;
+        }
+
+        // (Room for Moodle's warning icon at the end.)
+        &.is-invalid {
+            padding-inline-end: calc(1.5em + .75rem);
+            border-color: var(--bs-form-invalid-border-color);
+        }
+    }
+
+    // (The select's arrow keeps its place at the end.)
+    select.form-select {
+        padding-inline-end: 36px;
+    }
+
+    // The buttons: one across the card (the search), or the group's (save, cancel) one under the other.
+    #fgroup_id_buttonar .d-flex > .fitem {
+        flex: 1 1 100%;
+        margin: 0 0 10px !important; /* stylelint-disable-line declaration-no-important */ // (Over Moodle's .mform .d-flex .fitem, 4px beside it.)
+    }
+
+    [data-fieldtype="submit"] {
+        display: block;
+        width: 100%;
+    }
+
+    input[type="submit"][class~="btn-primary"],
+    input[type="submit"][class~="btn-secondary"] {
+        width: 100%;
+        height: 40px;
+        min-height: 40px;
+        border-radius: 10px;
+        font-size: .92rem;
+        font-weight: 600;
+    }
+
+    input[type="submit"][class~="btn-primary"] {
+        border: 0;
+        background-color: #1374cd;
+        color: #fff;
+        box-shadow: 0 3px 12px rgb(19 116 205 / 25%);
+    }
+
+    input[type="submit"][class~="btn-secondary"] {
+        border: 1px solid $salek-field-border;
+        background: $salek-surface;
+        color: #334155;
+        box-shadow: none;
+
+        &:hover {
+            border-color: #94a3b8;
+            background: #fff;
+        }
+    }
+
+    @media (min-width: 768px) {
+        input.form-control,
+        select.form-select,
+        input[type="submit"][class~="btn-primary"],
+        input[type="submit"][class~="btn-secondary"] {
+            height: 50px;
+            min-height: 50px;
+            border-radius: 25px;
+        }
+
+        input.form-control,
+        select.form-select,
+        input[type="submit"][class~="btn-secondary"] {
+            border-color: rgb(203 213 225 / 90%);
+            background-color: rgb(255 255 255 / 74%);
+            font-size: 1rem;
+        }
+
+        input.form-control:focus {
+            border-color: #1374cd;
+            box-shadow: 0 0 0 3px rgb(19 116 205 / 14%);
+        }
+
+        input[type="submit"][class~="btn-primary"] {
+            font-size: 1rem;
+            font-weight: 700;
+            box-shadow: 0 8px 18px rgb(19 116 205 / 22%);
+        }
+    }
+}
