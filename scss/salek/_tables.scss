@@ -438,7 +438,8 @@ body:not(.pagelayout-login) #region-main .gradetreebox {
         }
     }
 
-    :root#{salek-has(bottom-menu, 0, 2, 0)} body.salek-has-wide-table #page.drawers {
+    // (Any table with that line, the grader report's too: its buttons sat on the line.)
+    :root#{salek-has(bottom-menu, 0, 2, 0)} body.salek-has-scroll-line #page.drawers {
         --salek-bottom-line: 28px;
     }
 }

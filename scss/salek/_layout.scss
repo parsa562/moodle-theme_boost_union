@@ -687,6 +687,12 @@ html[dir="rtl"] #theme_boost-drawers-blocks.show {
     // is at its top: they fade out over the first 120px of scrolling (browsers without
     // scroll-driven animations keep them).
     @include media-breakpoint-down(md) {
+        // Over the page's content, as Moodle means on phones (its z-index 100 is on the tabs' box,
+        // which has no position, so it does nothing): over a wide table's sticky scroll line (20)
+        // and the grader report's sticky name column, which covered the tab as they passed it;
+        // under a grader cell with an open menu (30) and Bootstrap's menus.
+        z-index: 21;
+
         .btn,
         .btn:hover {
             padding: 10px;

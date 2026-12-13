@@ -49,6 +49,9 @@ define([], function() {
         if (below) {
             tableWrapper.classList.add('boost-union-wide-table-scroll-below');
             tableWrapper.after(stickyZone);
+            // The page has a scroll line at the window's bottom: the phone's drawer buttons keep
+            // clear of it (scss/salek/_tables.scss).
+            document.body.classList.add('salek-has-scroll-line');
         } else {
             tableWrapper.parentNode.insertBefore(stickyZone, tableWrapper);
         }
