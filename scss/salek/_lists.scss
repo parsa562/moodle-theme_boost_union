@@ -391,8 +391,11 @@ body.path-mod-assign #region-main .gradingtable {
 // Quiz results, the Responses report, in right-to-left languages: Moodle prints the stored answer
 // alone in its cell, so -8 was drawn as 8- and (-2, 5) as (5 ,2-). Each text of these cells takes
 // its direction from its own letters (no letters: left to right); all stay at the right edge.
+// The response analysis of the statistics report (one question) prints the answers the same way;
+// its number columns (.numcol) are left as they are.
 // (An answer that mixes Persian words and a negative number is not helped by this.)
-.dir-rtl#page-mod-quiz-report #region-main table#responses td {
+.dir-rtl#page-mod-quiz-report #region-main table#responses td,
+.dir-rtl#page-mod-quiz-report #region-main table.quizresponseanalysis td:not(.numcol) {
     /*rtl:ignore*/
     text-align: right;
 
