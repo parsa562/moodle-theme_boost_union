@@ -696,7 +696,8 @@ body.path-course-view #region-main .course-content {
         padding-bottom: 0;
     }
 
-    .section-list > li.course-section#{salek-has-not(any-activity, 0, 1, 1)}#{salek-has-not(summary-content, 0, 1, 0)} {
+    // Not in edit mode: there the empty section holds its "Add content" button.
+    .section-list > li.course-section:where(body:not(.editing) *)#{salek-has-not(any-activity, 0, 1, 1)}#{salek-has-not(summary-content, 0, 1, 0)} {
         > .section-item > .content {
             display: none;
         }
