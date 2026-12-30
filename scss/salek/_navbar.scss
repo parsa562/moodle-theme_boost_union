@@ -1048,6 +1048,28 @@ body.jsenabled #page .secondary-navigation .secondarynav-tabbar > nav.moremenu {
     }
 }
 
+/* Phones: Moodle's warning before a scheduled maintenance is fixed at the window's bottom too, and was
+   under the bottom bar (the short one, shown in the last hour, all of it). It stands on the bar
+   ($moremenu-height is what gives the bar its height), or on Moodle's own bar ("Previous", "Next")
+   while that shows on it; at its sides room for the drawers' round buttons, and at the page's end
+   room for the warning, so the last buttons and links can be scrolled clear of it. */
+@include media-breakpoint-down(md) {
+    body.theme-boost-union-bottombar {
+        .maintenancewarning {
+            bottom: calc(#{$moremenu-height} + env(safe-area-inset-bottom));
+            margin-inline: 2.5rem;
+        }
+
+        &.hasstickyfooter .maintenancewarning {
+            bottom: calc(#{$moremenu-height} + env(safe-area-inset-bottom) + var(--sticky-footer-total-height, 4rem));
+        }
+
+        #page-wrapper .maintenancewarning ~ #page {
+            padding-bottom: calc(#{$moremenu-height} + env(safe-area-inset-bottom) + 8rem);
+        }
+    }
+}
+
 /* Phones, while logged in as another user (or with a switched role): Moodle's words beside the
    avatar ("You are logged in as …") pushed the avatar past the screen's edge; only the avatars
    (the user's over the real user's) show, the words are at the top of the user menu. */
