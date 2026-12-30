@@ -765,6 +765,7 @@
         > li[data-key="home"] > .nav-link::before,
         > li[data-key="myhome"] > .nav-link::before,
         > li[data-key="mycourses"] > .nav-link::before,
+        > li[data-key="salekcalendar"] > .nav-link::before,
         > li[data-key="siteadminnode"] > .nav-link::before {
             font-family: "Font Awesome 6 Free";
             font-size: 18px;
@@ -782,6 +783,10 @@
 
         > li[data-key="mycourses"] > .nav-link::before {
             content: "#{$fa-var-book-open}";
+        }
+
+        > li[data-key="salekcalendar"] > .nav-link::before {
+            content: "#{$fa-var-calendar-days}";
         }
 
         > li[data-key="siteadminnode"] > .nav-link::before {
