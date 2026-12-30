@@ -1048,6 +1048,12 @@ body.jsenabled:not(.salek-ib-ready) #region-main {
     }
 }
 
+// ("Published as LTI tools" of a course: Moodle gives the names next to the copy boxes a fixed width of
+// 5em; on one line they ran under the boxes.)
+#page-enrol-lti-index #region-main table.salek-columns-sized .salek-cell-short label {
+    white-space: normal;
+}
+
 // (A table that scrolls sideways anyway, on phones too, and gets much lower so: its longer texts
 // as wide as on a computer. At half the window a log's description took 4 lines, and every row was
 // as high. Measured per table: templates/salek_table_sizer.mustache, amd/src/questionbankscroll.js.)
